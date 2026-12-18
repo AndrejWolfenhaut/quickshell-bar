@@ -17,8 +17,8 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 # Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-# In the following section of every source file, the relevant reused code and/or ideas is/are described.
-# Otherwise, this comment ends here.
+# In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+# If there are none, this comment ends here.
 #
 # - From nix/default.nix
 #   - Structure of Nix derivation for Quickshell application with C++ plugin
@@ -32,10 +32,15 @@
   bash,
   cmake,
   ninja,
+  pkg-config,
   qt6,
   qtModules,
   quickshell-with-qt-modules,
+  spsc-queue,
   lm_sensors,
+  pipewire,
+  aubio,
+  cava,
   extraRuntimeDependencies ? [ ],
   debug ? false,
   ...
@@ -60,8 +65,8 @@ let
       );
     };
 
-    nativeBuildInputs = [ cmake ninja ];
-    buildInputs = [ qt6.qtbase qt6.qtdeclarative lm_sensors ] ++ qtModules;
+    nativeBuildInputs = [ cmake ninja pkg-config ];
+    buildInputs = [ qt6.qtbase qt6.qtdeclarative spsc-queue lm_sensors pipewire aubio cava ] ++ qtModules;
 
     dontWrapQtApps = true;
 
@@ -72,7 +77,7 @@ let
     ];
   };
 
-  runtimeDependencies = [ ] ++ extraRuntimeDependencies;
+  runtimeDependencies = [ lm_sensors ] ++ extraRuntimeDependencies;
 in
 stdenv.mkDerivation {
   pname = "quickshell-bar${lib.optionalString debug "-debug"}";
@@ -85,6 +90,7 @@ stdenv.mkDerivation {
         ../CMakeLists.txt
         ../src/CMakeLists.txt
         ../src/shell
+        ../LICENSE
       ]
     );
   };

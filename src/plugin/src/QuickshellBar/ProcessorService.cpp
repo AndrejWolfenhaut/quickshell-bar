@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/cpu.cpp
 *   - Code for reading and processing /proc/stat file, with some additional inspiration from Waybar for how to handle offline CPUs:
@@ -28,6 +28,7 @@
 ****************/
 
 #include <iostream>
+
 #include <QFile>
 #include <QRegularExpression>
 
@@ -40,14 +41,12 @@ using namespace Qt::StringLiterals;
 
 
 
-const QString ProcessorService::sm_cpuUnknownModelName = u"Unknown"_s;
-
-ProcessorService::ProcessorService(QObject *parent) : TickingService(parent),
+ProcessorService::ProcessorService(QObject *const parent) : TickingService(parent),
 m_isCPUModelNameSourced(false),
 m_isPossibleCoresSourced(false),
-m_lastPossibleCoreIndex(0),
-m_cpuModelName(sm_cpuUnknownModelName),
-m_cpuTemperature(0.0),
+m_lastPossibleCoreIndex(0ll),
+m_cpuModelName(u"Unknown"_s),
+m_cpuTemperature(static_cast<qreal>(0.0)),
 m_cpuState(new ProcessorState(u"CPU"_s, this)) {
     sourceCPUModelName();
     sourcePossibleCores();
@@ -58,32 +57,32 @@ QString ProcessorService::cpuModelName() const {
 }
 
 ProcessorState *ProcessorService::cpuState() const {
-    return m_cpuState.data();
+    return m_cpuState;
 }
 
 QQmlListProperty<ProcessorState> ProcessorService::possibleCoreStatesByPossibleCoreIndex() {
     return { this, nullptr, &ProcessorService::possibleCoreStatesByPossibleCoreIndexCount, &ProcessorService::possibleCoreStatesByPossibleCoreIndexAt };
 }
 
-qsizetype ProcessorService::possibleCoreStatesByPossibleCoreIndexCount(QQmlListProperty<ProcessorState> *property) {
-    ProcessorService *processorService = static_cast<ProcessorService *>(property->object);
+qsizetype ProcessorService::possibleCoreStatesByPossibleCoreIndexCount(QQmlListProperty<ProcessorState> *const property) {
+    const ProcessorService *const processorService = dynamic_cast<ProcessorService *>(property->object);
     
     if (!processorService->m_isPossibleCoresSourced) {
-        return 0;
+        return 0ll;
     }
 
-    return processorService->m_lastPossibleCoreIndex + 1;
+    return processorService->m_lastPossibleCoreIndex + 1ll;
 }
 
-ProcessorState *ProcessorService::possibleCoreStatesByPossibleCoreIndexAt(QQmlListProperty<ProcessorState> *property, qsizetype index) {
-    ProcessorService *processorService = static_cast<ProcessorService *>(property->object);
+ProcessorState *ProcessorService::possibleCoreStatesByPossibleCoreIndexAt(QQmlListProperty<ProcessorState> *const property, const qsizetype index) {
+    const ProcessorService *const processorService = dynamic_cast<ProcessorService *>(property->object);
     
-    if (!processorService->m_isPossibleCoresSourced || index < 0) {
+    if (!processorService->m_isPossibleCoresSourced || index < 0ll) {
         return nullptr;
     }
 
     return processorService->m_possibleCoreStatesByPossibleCoreIndex.contains(index)
-        ? processorService->m_possibleCoreStatesByPossibleCoreIndex.value(index).data()
+        ? processorService->m_possibleCoreStatesByPossibleCoreIndex.value(index)
         : nullptr;
 }
 
@@ -138,7 +137,7 @@ void ProcessorService::sourceCPUModelName() {
 void ProcessorService::sourcePossibleCores() {
     QFile originFile(u"/sys/devices/system/cpu/possible"_s);
     if (!originFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        std::cerr << "[ProcessorService] Could  not open /sys/devices/system/cpu/possible! Disabling by-core usage..." << std::endl;
+        std::cerr << "[ProcessorService] Could not open /sys/devices/system/cpu/possible! Disabling by-core usage..." << std::endl;
         return;
     }
     const QString originText = QString::fromLatin1(originFile.readAll());
@@ -152,19 +151,19 @@ void ProcessorService::sourcePossibleCores() {
     }
 
     const QStringList possibleCoresRanges = originText.split(u","_s);
-    qsizetype lastPossibleCoreIndex = 0;
+    qsizetype lastPossibleCoreIndex = 0ll;
     for (const QString &possibleCoresRange : std::as_const(possibleCoresRanges)) {
         const QStringList possibleCoresRangeParts = possibleCoresRange.split(u"-"_s);
 
-        if (possibleCoresRangeParts.size() != 2) {
+        if (possibleCoresRangeParts.size() != 2ll) {
             std::cerr << "[ProcessorService] /sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage..." << std::endl;
             return;
         }
 
         bool possibleCoresRangeStartOK = false;
         bool possibleCoresRangeStopOK = false;
-        const qsizetype possibleCoresRangeStart = possibleCoresRangeParts[0].toLongLong(&possibleCoresRangeStartOK);
-        const qsizetype possibleCoresRangeStop = possibleCoresRangeParts[1].toLongLong(&possibleCoresRangeStopOK);
+        const qsizetype possibleCoresRangeStart = possibleCoresRangeParts.at(0ll).toLongLong(&possibleCoresRangeStartOK);
+        const qsizetype possibleCoresRangeStop = possibleCoresRangeParts.at(1ll).toLongLong(&possibleCoresRangeStopOK);
         if (!possibleCoresRangeStartOK || !possibleCoresRangeStopOK) {
             std::cerr << "[ProcessorService] /sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage..." << std::endl;
             return;
@@ -208,7 +207,7 @@ void ProcessorService::sourceProcessorStates() {
 
         static const QRegularExpression processorTimesSplitRegex(u"[\\t ]+"_s);
         const QStringList originLineColumns = originLine.split(processorTimesSplitRegex);
-        if (originLineColumns.size() < 5 || originLineColumns.size() > 11) {
+        if (originLineColumns.size() < 5ll || originLineColumns.size() > 11ll) {
             std::cerr
                 << "[ProcessorService] A line of /proc/stat starting with \"cpu\" has an invalid number ("
                 << originLineColumns.size()
@@ -218,10 +217,10 @@ void ProcessorService::sourceProcessorStates() {
         }
 
         // First column is at index 1, not 0!
-        ProcessorTimes processorTimes = {};
-        for (qsizetype originLineColumnIndex = 1; originLineColumnIndex < originLineColumns.size(); ++originLineColumnIndex) {
+        ProcessorTimes processorTimes;
+        for (qsizetype originLineColumnIndex = 1ll; originLineColumnIndex < originLineColumns.size(); ++originLineColumnIndex) {
             bool processorTimeOK = false;
-            const quint64 processorTime = originLineColumns[originLineColumnIndex].toULongLong(&processorTimeOK);
+            const qint64 processorTime = originLineColumns[originLineColumnIndex].toLongLong(&processorTimeOK);
             if (!processorTimeOK) {
                 std::cerr
                     << "[ProcessorService] A column ("
@@ -230,7 +229,7 @@ void ProcessorService::sourceProcessorStates() {
                     << std::endl;
                 return;
             }
-            if (originLineColumnIndex == 4 || originLineColumnIndex == 5) {
+            if (originLineColumnIndex == 4ll || originLineColumnIndex == 5ll) {
                 processorTimes.m_idleTime += processorTime;
             }
             processorTimes.m_totalTime += processorTime;
@@ -276,13 +275,13 @@ void ProcessorService::sourceProcessorStates() {
 
 void ProcessorService::sourceCPUTemperature() {
     const std::optional<qreal> cpuTemperature = Sensors::sourceCPUTemperature();
-    const qreal newCPUTemperature = cpuTemperature.value_or(0.0);
+    const qreal newCPUTemperature = cpuTemperature.value_or(static_cast<qreal>(0.0));
 
     if (!cpuTemperature.has_value()) {
         std::cerr << "[ProcessorService] Could not source CPU temperature!" << std::endl;
     }
 
-    if (std::abs(newCPUTemperature - m_cpuTemperature) < 0.05) {
+    if (std::abs(newCPUTemperature - m_cpuTemperature) < static_cast<qreal>(0.05)) {
         m_cpuTemperature = newCPUTemperature;
         emit cpuTemperatureChanged();
     }

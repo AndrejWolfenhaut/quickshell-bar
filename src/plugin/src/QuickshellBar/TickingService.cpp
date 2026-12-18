@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/tickingservice.cpp
 *   - Code for abstract ticking service
@@ -26,31 +26,52 @@
 ****************/
 
 #include <chrono>
+#include <iostream>
 
 #include "TickingService.hpp"
 
 
 
-TickingService::TickingService(QObject *parent, qint32 intervalMilliseconds) : Service(parent),
-m_timer(new QTimer(this)),
-m_intervalMilliseconds(intervalMilliseconds),
+TickingService::TickingService(QObject *const parent, const qint64 intervalMilliseconds) : Service(parent),
+m_timer(this),
+m_intervalMilliseconds(std::max(intervalMilliseconds, 1ll)),
 m_isRunning(false) {
-    m_timer->setSingleShot(false);
-    QObject::connect(m_timer, &QTimer::timeout, this, [this] { tick(); });
+    if (m_intervalMilliseconds != intervalMilliseconds) {
+        std::cerr
+            << "[TickingService] Could not initialize interval to requested value "
+            << intervalMilliseconds
+            << "ms! Fallback to "
+            << m_intervalMilliseconds
+            << "ms..."
+            << std::endl;
+    }
+
+    m_timer.setTimerType(Qt::PreciseTimer);
+
+    connect(&m_timer, &QTimer::timeout, this, &TickingService::tick);
 }
 
-qint32 TickingService::intervalMilliseconds() const {
+qint64 TickingService::intervalMilliseconds() const {
     return m_intervalMilliseconds;
 }
 
-void TickingService::setIntervalMilliseconds(qint32 intervalMilliseconds) {
-    if (intervalMilliseconds <= 0 || intervalMilliseconds == m_intervalMilliseconds) {
+void TickingService::setIntervalMilliseconds(const qint64 intervalMilliseconds) {
+    if (intervalMilliseconds <= 0ll) {
+        std::cerr
+            << "[TickingService] Could not set interval to requested value "
+            << intervalMilliseconds
+            << "ms! Ignoring..."
+            << std::endl;
+        return;
+    }
+
+    if (intervalMilliseconds == m_intervalMilliseconds) {
         return;
     }
 
     m_intervalMilliseconds = intervalMilliseconds;
     if (m_isRunning) {
-        m_timer->start(m_intervalMilliseconds);
+        m_timer.start(std::chrono::milliseconds(m_intervalMilliseconds));
     }
 
     emit intervalMillisecondsChanged();
@@ -58,15 +79,13 @@ void TickingService::setIntervalMilliseconds(qint32 intervalMilliseconds) {
 
 void TickingService::start() {
     m_isRunning = true;
+    m_timer.start(std::chrono::milliseconds(m_intervalMilliseconds));
 
-    if (m_intervalMilliseconds > 0) {
-        m_timer->start(m_intervalMilliseconds);
-    }
-
+    // Tick once immediately
     tick();
 }
 
 void TickingService::stop() {
+    m_timer.stop();
     m_isRunning = false;
-    m_timer->stop();
 }

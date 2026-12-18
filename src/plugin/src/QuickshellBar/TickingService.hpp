@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/tickingservice.hpp
 *   - Code for abstract ticking service
@@ -36,25 +36,28 @@
 
 class TickingService : public Service {
     Q_OBJECT
+    Q_DISABLE_COPY_MOVE(TickingService)
 
-    Q_PROPERTY(qint32 intervalMilliseconds READ intervalMilliseconds WRITE setIntervalMilliseconds NOTIFY intervalMillisecondsChanged)
+    Q_PROPERTY(qint64 intervalMilliseconds READ intervalMilliseconds WRITE setIntervalMilliseconds NOTIFY intervalMillisecondsChanged)
 
 public:
-    explicit TickingService(QObject *parent = nullptr, qint32 intervalMilliseconds = 1000);
+    explicit TickingService(QObject *parent = nullptr, qint64 intervalMilliseconds = 1000ll);
+    virtual ~TickingService() override = default;
 
-    [[nodiscard]] qint32 intervalMilliseconds() const;
-    void setIntervalMilliseconds(qint32 intervalMilliseconds);
+    [[nodiscard]] qint64 intervalMilliseconds() const;
+    void setIntervalMilliseconds(qint64 intervalMilliseconds);
 
 signals:
     void intervalMillisecondsChanged();
 
-protected:
+protected slots:
     virtual void tick() = 0;
 
 private:
-    QTimer *m_timer;
+    QTimer m_timer;
 
-    qint32 m_intervalMilliseconds;
+    // TODO: Source file headers
+    qint64 m_intervalMilliseconds;
 
     bool m_isRunning;
     

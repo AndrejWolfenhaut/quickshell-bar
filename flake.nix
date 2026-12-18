@@ -17,8 +17,8 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 # Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-# In the following section of every source file, the relevant reused code and/or ideas is/are described.
-# Otherwise, this comment ends here.
+# In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+# If there are none, this comment ends here.
 #
 # - From flake.nix
 #   - General idea of how to package/develop a Quickshell application with a C++ plugin using a Nix flake
@@ -54,13 +54,15 @@
           withX11 = false;
           withI3 = false;
         }).withModules qtModules;
+
+      spsc-queue = pkgs.callPackage ./nix/spsc-queue.nix { stdenv = pkgs.clangStdenv; };
     in
     {
       packages.${system} = rec {
         quickshell-bar = pkgs.callPackage ./nix {
           stdenv = pkgs.clangStdenv;
 
-          inherit qtModules quickshell-with-qt-modules;
+          inherit qtModules quickshell-with-qt-modules spsc-queue;
         };
         default = quickshell-bar;
       };
@@ -85,8 +87,7 @@
           program = "${self.packages.${system}.quickshell-bar}/bin/quickshell-bar";
         };
 
-
-        # Non-Nix-aware VSCode settings are located as a template at /nix/vsCodeSettingsTemplate.
+        # Non-Nix-aware VSCode settings are located as a template at /nix/vscode-settings-template.
         # The are used as a template for generating Nix-aware VSCode settings under /.vscode, e.g. the compiler path is inserted.
         # To generate the Nix-aware VSCode settings, run the generate-vscode-settings app from the flake.
         # (nix run .#generate-vscode-settings)
@@ -130,11 +131,16 @@
               append '.configurations[.configurations|length - 1].includePath' '"'"$includeSubpath"'"'
             done
             append '.configurations[.configurations|length - 1].includePath' '"${pkgs.lm_sensors.dev}/include"'
+            append '.configurations[.configurations|length - 1].includePath' '"${spsc-queue}/include"'
+            append '.configurations[.configurations|length - 1].includePath' '"${pkgs.pipewire.dev}/include/pipewire-0.3"'
+            append '.configurations[.configurations|length - 1].includePath' '"${pkgs.pipewire.dev}/include/spa-0.2"'
+            append '.configurations[.configurations|length - 1].includePath' '"${pkgs.aubio}/include"'
+            append '.configurations[.configurations|length - 1].includePath' '"${pkgs.libcava}/include"'
           '';
         in
         {
           type = "app";
-          program = "${pkgs.callPackage ./nix/generateVSCodeSettings.nix { inherit generationScript; }}/bin/generate-vscode-settings";
+          program = "${pkgs.callPackage ./nix/generate-vscode-settings.nix { inherit generationScript; }}/bin/generate-vscode-settings";
         };
 
         default = quickshell-bar;

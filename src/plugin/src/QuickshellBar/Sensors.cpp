@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/sensorslib.cpp
 *   - Most of the code for sourcing CPU/GPU temperatures using libsensors (init, cleanup, reading sensors, ...)
@@ -46,7 +46,7 @@ namespace {
 // Init OK flag and once flag
 //
 
-std::atomic<bool> g_initOK{ false };
+std::atomic<bool> g_initOKAtomic{false};
 std::once_flag g_initOnceFlag;
 
 //
@@ -56,13 +56,13 @@ std::once_flag g_initOnceFlag;
 static void init() {
     if (sensors_init(nullptr) != 0) {
         std::cerr << "[Sensors] Sensors initialization failed!" << std::endl;
-        g_initOK.store(false, std::memory_order_release);
+        g_initOKAtomic.store(false, std::memory_order_release);
         return;
     }
     else {
-        g_initOK.store(true, std::memory_order_release);
+        g_initOKAtomic.store(true, std::memory_order_release);
         std::atexit([]() -> void {
-            if (g_initOK.load(std::memory_order_acquire)) {
+            if (g_initOKAtomic.load(std::memory_order_acquire)) {
                 sensors_cleanup();
             }
         });
@@ -77,8 +77,8 @@ static void ensureInit() {
 // Helpers
 //
 
-[[nodiscard]] static QByteArray getSensorsFeatureLabel(const sensors_chip_name *sensorsChipName, const sensors_feature *sensorsFeature) {
-    char *sensorsFeatureLabelRaw = sensors_get_label(sensorsChipName, sensorsFeature);
+[[nodiscard]] static QByteArray getSensorsFeatureLabel(const sensors_chip_name *const sensorsChipName, const sensors_feature *const sensorsFeature) {
+    char *const sensorsFeatureLabelRaw = sensors_get_label(sensorsChipName, sensorsFeature);
     if (sensorsFeatureLabelRaw == nullptr) {
         // TODO: How do we print the chip and feature?
         std::cerr << "[Sensors] Could not get sensors feature label for chip " << sensorsChipName->path << std::endl;
@@ -91,11 +91,11 @@ static void ensureInit() {
     return sensorsFeatureLabel;
 }
 
-[[nodiscard]] static bool sensorsFeatureLabelEquals(const QByteArray sensorsFeatureLabel, const char *full) {
+[[nodiscard]] static bool sensorsFeatureLabelEquals(const QByteArray sensorsFeatureLabel, const char *const full) {
     return sensorsFeatureLabel == QByteArrayView(full);
 }
 
-[[nodiscard]] static bool sensorsFeatureLabelStartsWith(const QByteArray sensorsFeatureLabel, const char *prefix) {
+[[nodiscard]] static bool sensorsFeatureLabelStartsWith(const QByteArray sensorsFeatureLabel, const char *const prefix) {
     const size_t stringPrefixLength = std::strlen(prefix);
     return (
         std::cmp_greater_equal(sensorsFeatureLabel.size(), stringPrefixLength) &&
@@ -104,8 +104,8 @@ static void ensureInit() {
 }
 
 static void forEachTemperatureFeature(
-    std::function<void(const sensors_chip_name *, const sensors_feature *, const QByteArray)> &&action,
-    qint32 sensorsBusType = SENSORS_BUS_TYPE_ANY
+    const std::function<void(const sensors_chip_name *const, const sensors_feature *const, const QByteArray)> &function,
+    const qint32 sensorsBusType = SENSORS_BUS_TYPE_ANY
 ) {
     qint32 sensorsChipNumber = 0;
     const sensors_chip_name *sensorsChipName = nullptr;
@@ -115,7 +115,7 @@ static void forEachTemperatureFeature(
         }
 
         qint32 sensorsFeatureNumber = 0;
-        const sensors_feature* sensorsFeature = nullptr;
+        const sensors_feature *sensorsFeature = nullptr;
         while ((sensorsFeature = sensors_get_features(sensorsChipName, &sensorsFeatureNumber)) != nullptr) {
             if (sensorsFeature->type != SENSORS_FEATURE_TEMP) {
                 continue;
@@ -126,25 +126,25 @@ static void forEachTemperatureFeature(
                 continue;
             }
 
-            action(sensorsChipName, sensorsFeature, sensorsFeatureLabel);
+            function(sensorsChipName, sensorsFeature, sensorsFeatureLabel);
         }
     }
 }
 
-[[nodiscard]] std::optional<qreal> readTemperatureInput(const sensors_chip_name* sensorsChipName, const sensors_feature* sensorsFeature) {
-    const sensors_subfeature *sensorsTemperatureSubfeature = sensors_get_subfeature(sensorsChipName, sensorsFeature, SENSORS_SUBFEATURE_TEMP_INPUT);
+[[nodiscard]] std::optional<qreal> readTemperatureInput(const sensors_chip_name *const sensorsChipName, const sensors_feature *const sensorsFeature) {
+    const sensors_subfeature *const sensorsTemperatureSubfeature = sensors_get_subfeature(sensorsChipName, sensorsFeature, SENSORS_SUBFEATURE_TEMP_INPUT);
 
     if (sensorsTemperatureSubfeature == nullptr) {
         return std::nullopt;
     }
 
-    qreal value = 0.0;
+    double value = 0.0;
     if (sensors_get_value(sensorsChipName, sensorsTemperatureSubfeature->number, &value) != 0) {
         std::cerr << "[Sensors] Could not read temperature input!" << std::endl;
         return std::nullopt;
     }
     else {
-        return value;
+        return static_cast<qreal>(value);
     }
 }
 
@@ -158,22 +158,22 @@ struct TemperatureAccumulator {
 
     TemperatureAccumulator();
 
-    void registerTemperature(qreal temperature);
+    void registerTemperature(const qreal temperature);
 
-    [[nodiscard]] std::optional<qreal> averageTemperature();
+    [[nodiscard]] std::optional<qreal> averageTemperature() const;
 };
 
 TemperatureAccumulator::TemperatureAccumulator() :
-m_temperatureSum(0.0),
-m_temperatureCount(0) {}
+m_temperatureSum(static_cast<qreal>(0.0)),
+m_temperatureCount(0ll) {}
 
-void TemperatureAccumulator::registerTemperature(qreal temperature) {
+void TemperatureAccumulator::registerTemperature(const qreal temperature) {
     m_temperatureSum += temperature;
     ++m_temperatureCount;
 }
 
-std::optional<qreal> TemperatureAccumulator::averageTemperature() {
-    if (m_temperatureCount == 0) {
+std::optional<qreal> TemperatureAccumulator::averageTemperature() const {
+    if (m_temperatureCount == 0ll) {
         return std::nullopt;
     }
     else {
@@ -186,9 +186,9 @@ std::optional<qreal> TemperatureAccumulator::averageTemperature() {
 //
 
 enum class GPUTemperatureType : quint8 {
-    None = 0x00,
-    Primary = 0x01,
-    Fallback = 0x02
+    None = 0x00u,
+    Primary = 0x01u,
+    Fallback = 0x02u
 };
 
 GPUTemperatureType getGPUTemperatureType(const QByteArray sensorsFeatureLabel) {
@@ -199,7 +199,7 @@ GPUTemperatureType getGPUTemperatureType(const QByteArray sensorsFeatureLabel) {
 
     const bool isTempIndexed = (
         sensorsFeatureLabelStartsWith(sensorsFeatureLabel, "temp") &&
-        sensorsFeatureLabel.size() > 4 &&
+        sensorsFeatureLabel.size() > 4ll &&
         std::isdigit(static_cast<unsigned char>(sensorsFeatureLabel[4])) != 0
     );
 
@@ -231,14 +231,14 @@ GPUTemperatureType getGPUTemperatureType(const QByteArray sensorsFeatureLabel) {
 
 std::optional<qreal> sourceCPUTemperature() {
     ensureInit();
-    if (!g_initOK.load(std::memory_order_acquire)) {
+    if (!g_initOKAtomic.load(std::memory_order_acquire)) {
         return std::nullopt;
     }
 
     std::optional<qreal> primaryCPUTemperature;
     std::optional<qreal> fallbackCPUTemperature;
 
-    forEachTemperatureFeature([&](const sensors_chip_name* sensorsChipName, const sensors_feature* sensorsFeature, const QByteArray sensorsFeatureLabel) -> void {
+    forEachTemperatureFeature([&](const sensors_chip_name *const sensorsChipName, const sensors_feature *const sensorsFeature, const QByteArray sensorsFeatureLabel) -> void {
         if (sensorsFeatureLabelStartsWith(sensorsFeatureLabel, "Package id ") || sensorsFeatureLabelEquals(sensorsFeatureLabel, "Tdie")) {
             const std::optional<qreal> sensorsPrimaryTemperatureInputValue = readTemperatureInput(sensorsChipName, sensorsFeature);
             if (sensorsPrimaryTemperatureInputValue.has_value()) {
@@ -260,14 +260,14 @@ std::optional<qreal> sourceCPUTemperature() {
 
 std::optional<qreal> sourceGPUTemperature() {
     ensureInit();
-    if (!g_initOK.load(std::memory_order_acquire)) {
+    if (!g_initOKAtomic.load(std::memory_order_acquire)) {
         return std::nullopt;
     }
 
     TemperatureAccumulator primaryGPUTemperatureAccumulator;
     TemperatureAccumulator fallbackGPUTemperatureAccumulator;
 
-    forEachTemperatureFeature([&](const sensors_chip_name* sensorsChipName, const sensors_feature* sensorsFeature, const QByteArray sensorsFeatureLabel) -> void {
+    forEachTemperatureFeature([&](const sensors_chip_name *const sensorsChipName, const sensors_feature *const sensorsFeature, const QByteArray sensorsFeatureLabel) -> void {
         const GPUTemperatureType gpuTemperatureType = getGPUTemperatureType(sensorsFeatureLabel);
 
         if (gpuTemperatureType == GPUTemperatureType::None) {
@@ -287,7 +287,7 @@ std::optional<qreal> sourceGPUTemperature() {
         }
     }, SENSORS_BUS_TYPE_PCI);
 
-    std::optional<qreal> primaryGPUTemperature = primaryGPUTemperatureAccumulator.averageTemperature();
+    const std::optional<qreal> primaryGPUTemperature = primaryGPUTemperatureAccumulator.averageTemperature();
     if (primaryGPUTemperature.has_value()) {
         return primaryGPUTemperature;
     }

@@ -17,8 +17,8 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 # Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-# In the following section of every source file, the relevant reused code and/or ideas is/are described.
-# Otherwise, this comment ends here.
+# In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+# If there are none, this comment ends here.
 #
 # - From CMakeLists.txt
 #   - Installation of main Quickshell configuration
@@ -30,3 +30,5 @@ foreach(directory Modules Services)
 endforeach()
 
 install(FILES shell.qml DESTINATION "${INSTALL_QSCONFDIR}")
+
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION "${INSTALL_QSCONFDIR}")

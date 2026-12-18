@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/cpu.hpp
 *   - General structure of the CPU service
@@ -28,7 +28,6 @@
 #ifndef QUICKSHELL_BAR_PROCESSOR_SERVICE_HPP
 #define QUICKSHELL_BAR_PROCESSOR_SERVICE_HPP
 
-#include <QPointer>
 #include <QQmlListProperty>
 
 #include "TickingService.hpp"
@@ -44,6 +43,7 @@
 */
 class ProcessorService : public TickingService {
     Q_OBJECT
+    Q_DISABLE_COPY_MOVE(ProcessorService)
     QML_ELEMENT
     QML_SINGLETON
 
@@ -67,13 +67,11 @@ signals:
     void possibleCoreStatesByPossibleCoreIndexChanged();
 
 protected:
-    void tick() override;
+    void tick() override final;
 
 private:
-    static const QString sm_cpuUnknownModelName;
-
-    static qsizetype possibleCoreStatesByPossibleCoreIndexCount(QQmlListProperty<ProcessorState> *property);
-    static ProcessorState *possibleCoreStatesByPossibleCoreIndexAt(QQmlListProperty<ProcessorState> *property, qsizetype index);
+    [[nodiscard]] static qsizetype possibleCoreStatesByPossibleCoreIndexCount(QQmlListProperty<ProcessorState> *property);
+    [[nodiscard]] static ProcessorState *possibleCoreStatesByPossibleCoreIndexAt(QQmlListProperty<ProcessorState> *property, qsizetype index);
 
     bool m_isCPUModelNameSourced;
     bool m_isPossibleCoresSourced;
@@ -81,8 +79,8 @@ private:
 
     QString m_cpuModelName;
     qreal m_cpuTemperature;
-    QPointer<ProcessorState> m_cpuState;
-    QHash<qsizetype, QPointer<ProcessorState>> m_possibleCoreStatesByPossibleCoreIndex;
+    ProcessorState *const m_cpuState;
+    QHash<qsizetype, ProcessorState *> m_possibleCoreStatesByPossibleCoreIndex;
 
     void sourceCPUModelName();
     void sourceCPUTemperature();

@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 ****************/
 
@@ -32,8 +32,8 @@
 
 
 struct ProcessorTimes {
-    quint64 m_idleTime;
-    quint64 m_totalTime;
+    qint64 m_idleTime;
+    qint64 m_totalTime;
 
     ProcessorTimes();
 };
@@ -44,17 +44,18 @@ class ProcessorState : public QObject {
         // the first tick of the ProcessorService is Unknown,
         // except the CPU which is always online.
         // (or else we wouldn't be running...)
-        Unknown = 0x00,
+        Unknown = 0x00u,
         // The Offline state incorporates ALL possible cores that
         // are possible but not listed in /proc/stat.
         // (https://docs.kernel.org/core-api/cpu_hotplug.html)
-        Offline = 0x01,
+        Offline = 0x01u,
         // The Online state incorporates ALL possible cores that are not offline,
         // and also the entire CPU.
-        Online = 0x02
+        Online = 0x02u
     };
 
     Q_OBJECT
+    Q_DISABLE_COPY_MOVE(ProcessorState)
     QML_ELEMENT
     QML_UNCREATABLE("ProcessorState can only be created by ProcessorService.")
 
@@ -63,7 +64,7 @@ class ProcessorState : public QObject {
     Q_PROPERTY(qreal usedPercent READ usedPercent NOTIFY usedPercentChanged)
 
 public:
-    explicit ProcessorState(const QString name, QObject *parent = nullptr);
+    explicit ProcessorState(QString name, QObject *parent = nullptr);
 
     [[nodiscard]] QString name() const;
     [[nodiscard]] QString availability() const;
@@ -77,8 +78,8 @@ signals:
     void usedPercentChanged();
 
 private:
-    quint64 m_prevIdleTime;
-    quint64 m_prevTotalTime;
+    qint64 m_prevIdleTime;
+    qint64 m_prevTotalTime;
 
     const QString m_name;
     ProcessorAvailability m_availability;

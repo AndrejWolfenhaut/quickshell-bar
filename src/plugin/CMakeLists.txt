@@ -17,11 +17,12 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 # Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-# In the following section of every source file, the relevant reused code and/or ideas is/are described.
-# Otherwise, this comment ends here.
+# In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+# If there are none, this comment ends here.
 #
 # - From plugin/CMakeLists.txt
 #   - QML project setup
+#   - Importing additional libraries (Sensors, PipeWire, Aubio)
 # - From plugin/cmake/qml-module.cmake
 #   - qml_module function
 #
@@ -49,6 +50,12 @@ if(NOT TARGET Sensors::Sensors)
         INTERFACE_INCLUDE_DIRECTORIES "${SENSORS_INCLUDE_DIR}"
     )
 endif()
+
+find_package(SPSCQueue CONFIG REQUIRED)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(Pipewire IMPORTED_TARGET libpipewire-0.3 REQUIRED)
+pkg_check_modules(Aubio IMPORTED_TARGET aubio REQUIRED)
 
 #
 # Helper function for QML modules

@@ -17,8 +17,8 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 # Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-# In the following section of every source file, the relevant reused code and/or ideas is/are described.
-# Otherwise, this comment ends here.
+# In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+# If there are none, this comment ends here.
 #
 #################
 
@@ -29,7 +29,19 @@ qml_module(quickshell-bar-core
         Service.cpp
         ServiceReference.cpp
         TickingService.cpp
+        Worker.cpp
+        Audio.cpp
+        AudioCapturingService.cpp
+        AudioCapturingWorker.cpp
+        AudioProcessingService.cpp
+        AudioProcessingWorker.cpp
+        AudioTempoService.cpp
+        AudioTempoWorker.cpp
         ProcessorService.cpp
         ProcessorState.cpp
         Sensors.cpp
+    LIBRARIES
+        PkgConfig::Pipewire
+        PkgConfig::Aubio
+        Sensors::Sensors
 )

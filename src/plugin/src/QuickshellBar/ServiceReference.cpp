@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/serviceref.cpp
 *   - Code for service reference
@@ -29,7 +29,7 @@
 
 
 
-ServiceReference::ServiceReference(Service *service, QObject *parent) : QObject(parent),
+ServiceReference::ServiceReference(Service *const service, QObject *const parent) : QObject(parent),
 m_service(service) {
     if (m_service != nullptr) {
         m_service->addServiceReference(this);
@@ -40,7 +40,7 @@ Service *ServiceReference::service() const {
     return m_service;
 }
 
-void ServiceReference::setService(Service *service) {
+void ServiceReference::setService(Service *const service) {
     if (m_service == service) {
         return;
     }
@@ -52,7 +52,7 @@ void ServiceReference::setService(Service *service) {
     m_service = service;
     emit serviceChanged();
 
-    if (m_service) {
+    if (m_service != nullptr) {
         m_service->addServiceReference(this);
     }
 }

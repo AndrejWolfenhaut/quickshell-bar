@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/service.hpp
 *   - Code for abstract reference-counting service
@@ -28,25 +28,28 @@
 #ifndef QUICKSHELL_BAR_SERVICE_HPP
 #define QUICKSHELL_BAR_SERVICE_HPP
 
+#include <QHash>
 #include <QObject>
-#include <QSet>
 
 
 
 class Service : public QObject {
     Q_OBJECT
+    Q_DISABLE_COPY_MOVE(Service)
 
 public:
     explicit Service(QObject *parent = nullptr);
+    virtual ~Service() = default;
 
-    void addServiceReference(QObject *serviceReference);
-    void removeServiceReference(QObject *serviceReference);
+    void addServiceReference(const QObject *serviceReference);
+    void removeServiceReference(const QObject *serviceReference);
 
-private:
-    QSet<QObject *> m_serviceReferences;
-
+protected:
     virtual void start() = 0;
     virtual void stop() = 0;
+
+private:
+    QHash<const QObject *, QMetaObject::Connection> m_serviceReferences;
 };
 
 #endif

@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 ****************/
 
@@ -39,6 +39,11 @@ PanelWindow {
 
   implicitHeight: Math.max(...[barExternalSpacerLeft, moduleGroupLeft, moduleGroupRight, barExternalSpacerLeft].map((child) => child.implicitHeight))
 
+  ServiceReference {
+    id: audioTempoServiceReference
+    service: AudioTempoService
+  }
+
   Rectangle {
     id: barExternalSpacerLeft
 
@@ -48,6 +53,15 @@ PanelWindow {
 
     implicitWidth: Config.barExternalSpacing
     implicitHeight: Config.barHeight
+
+    MouseArea {
+      anchors.fill: parent
+
+      onClicked: {
+        console.log('Quitting...');
+        Qt.quit()
+      }
+    }
   }
 
   ModuleGroup {
@@ -71,6 +85,31 @@ PanelWindow {
       moduleColor: 'red'
       moduleBorderColor: 'blue'
     }
+
+    Connections {
+      target: AudioTempoService
+      function onBeatDetected(beatTimePointMilliseconds, beatsPerMinute) {
+        console.log(`Beat detected! (${beatTimePointMilliseconds.toFixed(3)}ms, ${beatsPerMinute.toFixed(3)}bpm)`)
+      }
+      function onAverageBeatsPerMinuteChanged() {
+        console.log(`Average BPM changed! (${AudioTempoService.averageBeatsPerMinute.toFixed(3)}bpm)`)
+      }
+    }
+
+    Timer {
+      interval: 500
+      running: false;
+      repeat: true
+      onTriggered: {
+        console.log('Booping AudioTempoService...')
+        if (audioTempoServiceReference.service === AudioTempoService) {
+          audioTempoServiceReference.service = null
+        }
+        else {
+          audioTempoServiceReference.service = AudioTempoService
+        }
+      }
+    }
   }
 
 
@@ -83,5 +122,19 @@ PanelWindow {
 
     implicitWidth: Config.barExternalSpacing
     implicitHeight: Config.barHeight
+
+    MouseArea {
+      anchors.fill: parent
+
+      onClicked: {
+        console.log('Booping AudioTempoService manually...')
+        if (audioTempoServiceReference.service === AudioTempoService) {
+          audioTempoServiceReference.service = null
+        }
+        else {
+          audioTempoServiceReference.service = AudioTempoService
+        }
+      }
+    }
   }
 }

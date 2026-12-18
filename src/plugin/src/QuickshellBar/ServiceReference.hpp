@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/serviceref.hpp
 *   - Code for service reference
@@ -28,7 +28,6 @@
 #ifndef QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
 #define QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
 
-#include <QPointer>
 #include <qqmlintegration.h>
 
 #include "Service.hpp"
@@ -37,6 +36,7 @@
 
 class ServiceReference : public QObject {
     Q_OBJECT
+    Q_DISABLE_COPY_MOVE(ServiceReference)
     QML_ELEMENT
 
     Q_PROPERTY(Service *service READ service WRITE setService NOTIFY serviceChanged)
@@ -51,7 +51,7 @@ signals:
     void serviceChanged();
 
 private:
-    QPointer<Service> m_service;
+    Service *m_service;
 };
 
 #endif

@@ -17,8 +17,8 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 *
 * Some code is reused from the caelestia-shell project (https://github.com/caelestia-dots/shell).
-* In the following section of every source file, the relevant reused code and/or ideas is/are described.
-* Otherwise, this comment ends here.
+* In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
+* If there are none, this comment ends here.
 *
 * - From plugin/src/Caelestia/Services/cpu.cpp
 *   - Code for calculating the CPU usage
@@ -36,17 +36,17 @@ using namespace Qt::StringLiterals;
 
 
 ProcessorTimes::ProcessorTimes() :
-m_idleTime(0ull),
-m_totalTime(0ull) {}
+m_idleTime(0ll),
+m_totalTime(0ll) {}
 
 
 
-ProcessorState::ProcessorState(const QString name, QObject *parent) : QObject(parent),
-m_prevIdleTime(0ull),
-m_prevTotalTime(0ull),
+ProcessorState::ProcessorState(const QString name, QObject *const parent) : QObject(parent),
+m_prevIdleTime(0ll),
+m_prevTotalTime(0ll),
 m_name(name),
 m_availability(ProcessorState::ProcessorAvailability::Unknown),
-m_usedPercent(0.0) {}
+m_usedPercent(static_cast<qreal>(0.0)) {}
 
 QString ProcessorState::name() const {
     return m_name;
@@ -82,14 +82,20 @@ void ProcessorState::updateOnline(const ProcessorTimes &processorTimes) {
         emit availabilityChanged();
     }
 
-    const quint64 idleTimeDelta = processorTimes.m_idleTime > m_prevIdleTime ? processorTimes.m_idleTime - m_prevIdleTime : 0ull;
-    const quint64 totalTimeDelta = processorTimes.m_totalTime > m_prevTotalTime ? processorTimes.m_totalTime - m_prevTotalTime : 0ull;
-    const qreal usedPercent = totalTimeDelta > 0ull ? (1.0 - static_cast<qreal>(idleTimeDelta) / static_cast<qreal>(totalTimeDelta)) * 100.0 : 0.0;
+    const qint64 idleTimeDelta = processorTimes.m_idleTime > m_prevIdleTime
+        ? processorTimes.m_idleTime - m_prevIdleTime
+        : 0ll;
+    const qint64 totalTimeDelta = processorTimes.m_totalTime > m_prevTotalTime
+        ? processorTimes.m_totalTime - m_prevTotalTime
+        : 0ll;
+    const qreal usedPercent = totalTimeDelta > 0ll
+        ? (static_cast<qreal>(1.0) - static_cast<qreal>(idleTimeDelta) / static_cast<qreal>(totalTimeDelta)) * static_cast<qreal>(100.0)
+        : static_cast<qreal>(0.0);
 
     m_prevIdleTime = processorTimes.m_idleTime;
     m_prevTotalTime = processorTimes.m_totalTime;
 
-    if (std::abs(usedPercent - m_usedPercent) > 0.0001) {
+    if (std::abs(usedPercent - m_usedPercent) > static_cast<qreal>(0.0001)) {
         m_usedPercent = usedPercent;
         emit usedPercentChanged();
     }
