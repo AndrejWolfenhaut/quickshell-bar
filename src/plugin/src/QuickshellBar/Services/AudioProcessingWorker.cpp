@@ -34,6 +34,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 const qint64 AudioProcessingWorker::sm_maxChunkDurationMilliseconds = 50ll;
 const qint64 AudioProcessingWorker::sm_idleIntervalMilliseconds = 200ll;
 const qint64 AudioProcessingWorker::sm_interruptionCheckIntervalMilliseconds = 20ll;
@@ -175,3 +177,5 @@ void AudioProcessingWorker::readAndProcessChunk() {
 
     processChunk(m_chunk);
 }
+
+} // namespace QuickshellBar::Services

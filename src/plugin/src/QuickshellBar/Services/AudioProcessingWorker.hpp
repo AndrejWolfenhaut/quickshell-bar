@@ -38,9 +38,11 @@
 
 #include "Audio.hpp"
 
-#include "RunningAverage.hpp"
+#include <utils/RunningAverage.hpp>
 
 
+
+namespace QuickshellBar::Services {
 
 class AudioProcessingWorker : public Worker {
     Q_OBJECT
@@ -156,11 +158,13 @@ private:
     bool m_isIdle;
 
 #ifdef AUDIO_DEBUG_ENABLED
-    RunningAverage<qint64, 50ll> m_runningAverage;
+    Utils::RunningAverage<qint64, 50ll> m_runningAverage;
 #endif
 
     virtual void startRunning() override final;
     virtual void stopRunning() override final;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

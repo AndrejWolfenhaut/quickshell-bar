@@ -39,6 +39,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 class AudioCapturingWorker : public Worker {
     Q_OBJECT
     Q_DISABLE_COPY_MOVE(AudioCapturingWorker)
@@ -68,5 +70,7 @@ private:
     void onPWStreamStateChanged(pw_stream_state pwStreamState, const char *pwStreamError) const;
     void onPWTimerExpired() const;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

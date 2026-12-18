@@ -22,9 +22,9 @@
 #
 #################
 
-qml_module(quickshell-bar-core
-    URI QuickshellBar
-    INCLUDE_PREFIX core
+qml_module(quickshell-bar-services
+    URI QuickshellBar.Services
+    INCLUDE_PREFIX services
     SOURCES
         Service.cpp
         ServiceReference.cpp
@@ -41,6 +41,7 @@ qml_module(quickshell-bar-core
         ProcessorState.cpp
         Sensors.cpp
     LIBRARIES
+        quickshell-bar-utils
         PkgConfig::Pipewire
         PkgConfig::Aubio
         Sensors::Sensors

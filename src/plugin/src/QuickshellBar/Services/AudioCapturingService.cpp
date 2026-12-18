@@ -28,6 +28,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 AudioCapturingService &AudioCapturingService::instance() {
     static AudioCapturingService instance;
     return instance;
@@ -78,3 +80,5 @@ void AudioCapturingService::stop() {
 
     m_capturingWorker->stop();
 }
+
+} // namespace QuickshellBar::Services

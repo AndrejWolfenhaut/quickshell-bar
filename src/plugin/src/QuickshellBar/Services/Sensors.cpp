@@ -38,7 +38,7 @@
 
 
 
-namespace Sensors {
+namespace QuickshellBar::Services::Sensors {
 
 namespace {
 
@@ -296,4 +296,4 @@ std::optional<qreal> sourceGPUTemperature() {
     }
 }
 
-} // namespace Sensors
+} // namespace QuickshellBar::Services::Sensors

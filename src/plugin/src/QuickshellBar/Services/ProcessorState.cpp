@@ -31,15 +31,21 @@
 
 
 
+namespace QuickshellBar::Services {
+
 using namespace Qt::StringLiterals;
 
-
+//
+// ProcessorTimes
+//
 
 ProcessorTimes::ProcessorTimes() :
 m_idleTime(0ll),
 m_totalTime(0ll) {}
 
-
+//
+// ProcessorState
+//
 
 ProcessorState::ProcessorState(const QString name, QObject *const parent) : QObject(parent),
 m_prevIdleTime(0ll),
@@ -107,3 +113,5 @@ void ProcessorState::updateOffline() {
         emit availabilityChanged();
     }
 }
+
+} // namespace QuickshellBar::Services

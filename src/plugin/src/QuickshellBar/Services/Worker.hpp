@@ -20,49 +20,50 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - from plugin/src/Caelestia/Services/audiocollector.hpp
-*   - Base idea for the audio capturing service (based on AudioCollector)
-*
 ****************/
 
-#ifndef QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
-#define QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
+#ifndef QUICKSHELL_BAR_WORKER_HPP
+#define QUICKSHELL_BAR_WORKER_HPP
 
-#include <QSharedPointer>
+#include <atomic>
 
-#include "Service.hpp"
-
-#include "Audio.hpp"
-#include "AudioProcessingService.hpp"
-#include "AudioCapturingWorker.hpp"
+#include <QObject>
+#include <QThread>
 
 
 
-class AudioCapturingService : public Service {
+namespace QuickshellBar::Services {
+
+class Worker : public QObject {
     Q_OBJECT
-    Q_DISABLE_COPY_MOVE(AudioCapturingService)
+    Q_DISABLE_COPY_MOVE(Worker)
 
 public:
-    [[nodiscard]] static AudioCapturingService &instance();
+    void start();
+    void stop();
 
-    void addProcessingService(
-        const AudioProcessingService *processingService,
-        const QSharedPointer<AudioSampleQueue> &sampleQueue
-    );
-    void removeProcessingService(
-        const AudioProcessingService *processingService,
-        const QSharedPointer<AudioSampleQueue> &sampleQueue
-    );
+    [[nodiscard]] bool isRunning() const;
 
 protected:
-    virtual void start() override final;
-    virtual void stop() override final;
+    explicit Worker();
+    virtual ~Worker() override;
+
+    virtual void startRunning() = 0;
+    virtual void stopRunning() = 0;
+
+    [[nodiscard]] bool isInterruptionRequested() const;
+
+    void doWhileNotRunning(const std::function<void()> &action);
 
 private:
-    AudioCapturingWorker *const m_capturingWorker;
+    QThread *m_thread;
+    std::atomic<bool> m_isInterruptionRequested;
 
-    explicit AudioCapturingService();
-    virtual ~AudioCapturingService() override;
+    void stopRunningAndMoveToMainThread();
+
+    void setInterruptionRequested(bool isInterruptionRequested);
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

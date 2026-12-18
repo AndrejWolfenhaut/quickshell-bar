@@ -20,46 +20,53 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
+* - From plugin/src/Caelestia/Services/tickingservice.hpp
+*   - Code for abstract ticking service
+*
 ****************/
 
-#ifndef QUICKSHELL_BAR_WORKER_HPP
-#define QUICKSHELL_BAR_WORKER_HPP
+#ifndef QUICKSHELL_BAR_TICKING_SERVICE_HPP
+#define QUICKSHELL_BAR_TICKING_SERVICE_HPP
 
-#include <atomic>
+#include <QTimer>
 
-#include <QObject>
-#include <QThread>
-
+#include "Service.hpp"
 
 
-class Worker : public QObject {
+
+namespace QuickshellBar::Services {
+
+class TickingService : public Service {
     Q_OBJECT
-    Q_DISABLE_COPY_MOVE(Worker)
+    Q_DISABLE_COPY_MOVE(TickingService)
+
+    Q_PROPERTY(qint64 intervalMilliseconds READ intervalMilliseconds WRITE setIntervalMilliseconds NOTIFY intervalMillisecondsChanged)
 
 public:
-    void start();
-    void stop();
+    explicit TickingService(QObject *parent = nullptr, qint64 intervalMilliseconds = 1000ll);
+    virtual ~TickingService() override = default;
 
-    [[nodiscard]] bool isRunning() const;
+    [[nodiscard]] qint64 intervalMilliseconds() const;
+    void setIntervalMilliseconds(qint64 intervalMilliseconds);
 
-protected:
-    explicit Worker();
-    virtual ~Worker() override;
+signals:
+    void intervalMillisecondsChanged();
 
-    virtual void startRunning() = 0;
-    virtual void stopRunning() = 0;
-
-    [[nodiscard]] bool isInterruptionRequested() const;
-
-    void doWhileNotRunning(const std::function<void()> &action);
+protected slots:
+    virtual void tick() = 0;
 
 private:
-    QThread *m_thread;
-    std::atomic<bool> m_isInterruptionRequested;
+    QTimer m_timer;
 
-    void stopRunningAndMoveToMainThread();
+    // TODO: Source file headers
+    qint64 m_intervalMilliseconds;
 
-    void setInterruptionRequested(bool isInterruptionRequested);
+    bool m_isRunning;
+    
+    void start() override final;
+    void stop() override final;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

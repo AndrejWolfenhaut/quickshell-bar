@@ -26,7 +26,7 @@ import Quickshell
 import QtQuick
 import qs.Modules
 import qs.Services
-import QuickshellBar
+import QuickshellBar.Services
 
 
 

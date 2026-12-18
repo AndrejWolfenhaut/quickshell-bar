@@ -20,25 +20,42 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - From plugin/src/Caelestia/Services/sensorslib.hpp
-*   - Idea for externally accessible functions for sourcing CPU/GPU temperatures
+* - from plugin/src/Caelestia/Services/audioprovider.hpp
+*   - Base idea for audio processing service (based on AudioProvider)
 *
 ****************/
 
-#ifndef QUICKSHELL_BAR_SERSORS_HPP
-#define QUICKSHELL_BAR_SERSORS_HPP
+#ifndef QUICKSHELL_BAR_AUDIO_PROCESSING_SERVICE_HPP
+#define QUICKSHELL_BAR_AUDIO_PROCESSING_SERVICE_HPP
 
-#include <optional>
+#include "Service.hpp"
 
-#include <QtTypes>
+#include "Audio.hpp"
+#include "AudioProcessingWorker.hpp"
 
 
 
-namespace Sensors {
+namespace QuickshellBar::Services {
 
-[[nodiscard]] std::optional<qreal> sourceCPUTemperature();
-[[nodiscard]] std::optional<qreal> sourceGPUTemperature();
+class AudioProcessingService : public Service {
+    Q_OBJECT
+    Q_DISABLE_COPY_MOVE(AudioProcessingService)
 
-} // namespace Sensors
+public:
+    explicit AudioProcessingService(AudioProcessingWorker *processingWorker, QObject *parent = nullptr);
+    virtual ~AudioProcessingService() override;
+
+protected:
+    virtual void start() override final;
+    virtual void stop() override final;
+
+    virtual void connectToProcessingWorker(const AudioProcessingWorker *processingWorker) const = 0;
+    virtual void disconnectFromProcessingWorker(const AudioProcessingWorker *processingWorker) const = 0;
+
+private:
+    AudioProcessingWorker *const m_processingWorker;
+};
+
+} // namespace QuickshellBar::Services
 
 #endif

@@ -33,6 +33,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 const quint32 AudioTempoWorker::sm_aubioWindowSize = 4096u;
 const quint32 AudioTempoWorker::sm_aubioHopSize = 512u;
 
@@ -85,3 +87,5 @@ void AudioTempoWorker::processChunk(const AudioSample *const chunk) {
         }
     }
 }
+
+} // namespace QuickshellBar::Services

@@ -20,50 +20,25 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
+* - From plugin/src/Caelestia/Services/sensorslib.hpp
+*   - Idea for externally accessible functions for sourcing CPU/GPU temperatures
+*
 ****************/
 
-#ifndef QUICKSHELL_BAR_AUDIO_HPP
-#define QUICKSHELL_BAR_AUDIO_HPP
+#ifndef QUICKSHELL_BAR_SERSORS_HPP
+#define QUICKSHELL_BAR_SERSORS_HPP
 
-#include <cstdio>
-#include <cstring>
-
-#pragma push_macro("slots")
-#undef slots
-#include <rigtorp/SPSCQueue.h>
-#pragma pop_macro("slots")
+#include <optional>
 
 #include <QtTypes>
 
 
 
-// #define AUDIO_DEBUG_ENABLED
+namespace QuickshellBar::Services::Sensors {
 
-#ifdef AUDIO_DEBUG_ENABLED
+[[nodiscard]] std::optional<qreal> sourceCPUTemperature();
+[[nodiscard]] std::optional<qreal> sourceGPUTemperature();
 
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wgnu-zero-variadic-macro-arguments"
-#define AUDIO_DEBUG(format, ...) std::printf("[Audio Debug at %s:%d] " format "\n", std::strrchr(__FILE__, '/') ? std::strrchr(__FILE__, '/') + 1 : __FILE__, __LINE__, ##__VA_ARGS__)
-#pragma clang diagnostic pop
-
-#else
-
-#define AUDIO_DEBUG(format, ...)
-
-#endif
-
-
-
-typedef float AudioSample;
-typedef rigtorp::SPSCQueue<AudioSample> AudioSampleQueue;
-
-namespace Audio {
-
-    constexpr inline quint32 cx_sampleRateHertz = 44100u;
-
-    [[nodiscard]] qsizetype numSamplesForDurationMilliseconds(qint64 durationMilliseconds);
-    [[nodiscard]] qint64 durationMillisecondsForNumSamples(qsizetype numSamples);
-
-} // namespace Audio
+} // namespace QuickshellBar::Services::Sensors
 
 #endif

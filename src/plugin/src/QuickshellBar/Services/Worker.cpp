@@ -33,6 +33,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 Worker::Worker() : QObject(nullptr),
 m_thread(nullptr),
 m_isInterruptionRequested{false} {}
@@ -100,3 +102,5 @@ void Worker::doWhileNotRunning(const std::function<void()> &action) {
         start();
     }
 }
+
+} // namespace QuickshellBar::Services

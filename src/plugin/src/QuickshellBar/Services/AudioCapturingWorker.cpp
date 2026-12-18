@@ -41,6 +41,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 const qint64 AudioCapturingWorker::sm_interruptionCheckIntervalMilliseconds = 20ll;
 
 AudioCapturingWorker::AudioCapturingWorker() : Worker(),
@@ -274,3 +276,5 @@ void AudioCapturingWorker::onPWTimerExpired() const {
         pw_main_loop_quit(m_pwMainLoop);
     }
 }
+
+} // namespace QuickshellBar::Services

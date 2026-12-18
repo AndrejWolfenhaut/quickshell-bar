@@ -30,6 +30,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 AudioTempoService::AudioTempoService(QObject *const parent) : AudioProcessingService(new AudioTempoWorker(), parent),
 m_averageBeatsPerMinute(static_cast<qreal>(0.0)) {}
 
@@ -63,3 +65,5 @@ void AudioTempoService::processingWorkerAverageBeatsPerMinuteChanged(const qreal
     m_averageBeatsPerMinute = averageBeatsPerMinute;
     emit averageBeatsPerMinuteChanged();
 }
+
+} // namespace QuickshellBar::Services

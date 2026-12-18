@@ -37,9 +37,9 @@
 
 
 
+namespace QuickshellBar::Services {
+
 using namespace Qt::StringLiterals;
-
-
 
 ProcessorService::ProcessorService(QObject *const parent) : TickingService(parent),
 m_isCPUModelNameSourced(false),
@@ -286,3 +286,5 @@ void ProcessorService::sourceCPUTemperature() {
         emit cpuTemperatureChanged();
     }
 }
+
+} // namespace QuickshellBar::Services

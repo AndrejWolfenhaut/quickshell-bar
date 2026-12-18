@@ -7,6 +7,8 @@
 
 
 
+namespace QuickshellBar::Utils {
+
 template <typename InternalType, qsizetype tp_size>
 class RunningAverage {
 public:
@@ -60,5 +62,7 @@ private:
 
     InternalType m_sum;
 };
+
+} // namespace QuickshellBar::Utils
 
 #endif

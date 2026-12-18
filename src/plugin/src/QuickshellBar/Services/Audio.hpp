@@ -20,36 +20,50 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - From plugin/src/Caelestia/Services/service.hpp
-*   - Code for abstract reference-counting service
-*
 ****************/
 
-#ifndef QUICKSHELL_BAR_SERVICE_HPP
-#define QUICKSHELL_BAR_SERVICE_HPP
+#ifndef QUICKSHELL_BAR_AUDIO_HPP
+#define QUICKSHELL_BAR_AUDIO_HPP
 
-#include <QHash>
-#include <QObject>
+#include <cstdio>
+#include <cstring>
+
+#pragma push_macro("slots")
+#undef slots
+#include <rigtorp/SPSCQueue.h>
+#pragma pop_macro("slots")
+
+#include <QtTypes>
 
 
 
-class Service : public QObject {
-    Q_OBJECT
-    Q_DISABLE_COPY_MOVE(Service)
+// #define AUDIO_DEBUG_ENABLED
 
-public:
-    explicit Service(QObject *parent = nullptr);
-    virtual ~Service() = default;
+#ifdef AUDIO_DEBUG_ENABLED
 
-    void addServiceReference(const QObject *serviceReference);
-    void removeServiceReference(const QObject *serviceReference);
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wgnu-zero-variadic-macro-arguments"
+#define AUDIO_DEBUG(format, ...) std::printf("[Audio Debug at %s:%d] " format "\n", std::strrchr(__FILE__, '/') ? std::strrchr(__FILE__, '/') + 1 : __FILE__, __LINE__, ##__VA_ARGS__)
+#pragma clang diagnostic pop
 
-protected:
-    virtual void start() = 0;
-    virtual void stop() = 0;
+#else
 
-private:
-    QHash<const QObject *, QMetaObject::Connection> m_serviceReferences;
-};
+#define AUDIO_DEBUG(format, ...)
+
+#endif
+
+
+
+typedef float AudioSample;
+typedef rigtorp::SPSCQueue<AudioSample> AudioSampleQueue;
+
+namespace QuickshellBar::Services::Audio {
+
+    constexpr inline quint32 cx_sampleRateHertz = 44100u;
+
+    [[nodiscard]] qsizetype numSamplesForDurationMilliseconds(qint64 durationMilliseconds);
+    [[nodiscard]] qint64 durationMillisecondsForNumSamples(qsizetype numSamples);
+
+} // namespace QuickshellBar::Services::Audio
 
 #endif

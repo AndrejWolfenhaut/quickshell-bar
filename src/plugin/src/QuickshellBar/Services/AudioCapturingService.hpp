@@ -20,42 +20,53 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
+* - from plugin/src/Caelestia/Services/audiocollector.hpp
+*   - Base idea for the audio capturing service (based on AudioCollector)
+*
 ****************/
 
-#include <iostream>
+#ifndef QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
+#define QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
 
-#include "AudioCapturingService.hpp"
+#include <QSharedPointer>
+
+#include "Service.hpp"
+
+#include "Audio.hpp"
 #include "AudioProcessingService.hpp"
+#include "AudioCapturingWorker.hpp"
 
 
 
-AudioProcessingService::AudioProcessingService(AudioProcessingWorker *const processingWorker, QObject *const parent) : Service(parent),
-m_processingWorker(processingWorker) {}
+namespace QuickshellBar::Services {
 
-AudioProcessingService::~AudioProcessingService() {
-    AUDIO_DEBUG("Destroying audio processing service...");
+class AudioCapturingService : public Service {
+    Q_OBJECT
+    Q_DISABLE_COPY_MOVE(AudioCapturingService)
 
-    if (m_processingWorker->isRunning()) {
-        m_processingWorker->stop();
-    }
+public:
+    [[nodiscard]] static AudioCapturingService &instance();
 
-    delete m_processingWorker;
-}
+    void addProcessingService(
+        const AudioProcessingService *processingService,
+        const QSharedPointer<AudioSampleQueue> &sampleQueue
+    );
+    void removeProcessingService(
+        const AudioProcessingService *processingService,
+        const QSharedPointer<AudioSampleQueue> &sampleQueue
+    );
 
-void AudioProcessingService::start() {
-    AUDIO_DEBUG("Starting audio processing service...");
+protected:
+    virtual void start() override final;
+    virtual void stop() override final;
 
-    AudioCapturingService::instance().addProcessingService(this, m_processingWorker->sampleQueue());
+private:
+    AudioCapturingWorker *const m_capturingWorker;
 
-    connectToProcessingWorker(m_processingWorker);
-    m_processingWorker->start();
-}
+    explicit AudioCapturingService();
+    virtual ~AudioCapturingService() override;
+};
 
-void AudioProcessingService::stop() {
-    AUDIO_DEBUG("Stopping audio processing service...");
+} // namespace QuickshellBar::Services
 
-    m_processingWorker->stop();
-    disconnectFromProcessingWorker(m_processingWorker);
-
-    AudioCapturingService::instance().removeProcessingService(this, m_processingWorker->sampleQueue());
-}
+#endif

@@ -21,50 +21,52 @@
 * If there are none, this comment ends here.
 *
 * - from plugin/src/Caelestia/Services/beattracker.hpp
-*   - Base idea for audio tempo worker (based on BeatProcessor)
+*   - Base idea for audio tempo service (based on BeatTracker) 
 *
 ****************/
 
-#ifndef QUICKSHELL_BAR_AUDIO_TEMPO_WORKER_HPP
-#define QUICKSHELL_BAR_AUDIO_TEMPO_WORKER_HPP
+#ifndef QUICKSHELL_BAR_AUDIO_TEMPO_SERVICE_HPP
+#define QUICKSHELL_BAR_AUDIO_TEMPO_SERVICE_HPP
 
-#include <aubio/aubio.h>
+#include <qqmlintegration.h>
 
 #include "Audio.hpp"
 #include "AudioProcessingWorker.hpp"
-
-#include "RunningAverage.hpp"
-
+#include "AudioProcessingService.hpp"
 
 
-class AudioTempoWorker : public AudioProcessingWorker {
+
+namespace QuickshellBar::Services {
+
+class AudioTempoService : public AudioProcessingService {
     Q_OBJECT
-    Q_DISABLE_COPY_MOVE(AudioTempoWorker)
+    Q_DISABLE_COPY_MOVE(AudioTempoService)
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(qreal averageBeatsPerMinute READ averageBeatsPerMinute NOTIFY averageBeatsPerMinuteChanged)
 
 public:
-    explicit AudioTempoWorker();
-    virtual ~AudioTempoWorker() override;
+    explicit AudioTempoService(QObject *parent = nullptr);
+
+    [[nodiscard]] qreal averageBeatsPerMinute() const;
 
 signals:
     void beatDetected(qreal beatTimePointMilliseconds, qreal beatsPerMinute);
-    void averageBeatsPerMinuteChanged(qreal averageBeatsPerMinute);
+    void averageBeatsPerMinuteChanged();
 
 protected:
-    virtual void processChunk(const AudioSample *chunk) override final;
+    virtual void connectToProcessingWorker(const AudioProcessingWorker *processingWorker) const override final;
+    virtual void disconnectFromProcessingWorker(const AudioProcessingWorker *processingWorker) const override final;
+
+private slots:
+    void processingWorkerBeatDetected(qreal beatTimePointMilliseconds, qreal beatsPerMinute);
+    void processingWorkerAverageBeatsPerMinuteChanged(qreal averageBeatsPerMinute);
 
 private:
-    static_assert(std::is_same<AudioSample, smpl_t>::value);
-
-    static const quint32 sm_aubioWindowSize;
-    static const quint32 sm_aubioHopSize;
-
-    aubio_tempo_t *const m_aubioTempo;
-    fvec_t *const m_aubioInput;
-    fvec_t *const m_aubioOutput;
-
-    const bool m_isAubioInitialized;
-
-    RunningAverage<qreal, 10ll> m_beatsPerMinuteRunningAverage;
+    qreal m_averageBeatsPerMinute;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

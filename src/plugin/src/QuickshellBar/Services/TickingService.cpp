@@ -32,6 +32,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 TickingService::TickingService(QObject *const parent, const qint64 intervalMilliseconds) : Service(parent),
 m_timer(this),
 m_intervalMilliseconds(std::max(intervalMilliseconds, 1ll)),
@@ -89,3 +91,5 @@ void TickingService::stop() {
     m_timer.stop();
     m_isRunning = false;
 }
+
+} // namespace QuickshellBar::Services

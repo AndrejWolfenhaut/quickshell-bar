@@ -20,49 +20,42 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - from plugin/src/Caelestia/Services/beattracker.hpp
-*   - Base idea for audio tempo service (based on BeatTracker) 
+* - From plugin/src/Caelestia/Services/serviceref.hpp
+*   - Code for service reference
 *
 ****************/
 
-#ifndef QUICKSHELL_BAR_AUDIO_TEMPO_SERVICE_HPP
-#define QUICKSHELL_BAR_AUDIO_TEMPO_SERVICE_HPP
+#ifndef QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
+#define QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
 
 #include <qqmlintegration.h>
 
-#include "Audio.hpp"
-#include "AudioProcessingWorker.hpp"
-#include "AudioProcessingService.hpp"
+#include "Service.hpp"
 
 
 
-class AudioTempoService : public AudioProcessingService {
+namespace QuickshellBar::Services {
+
+class ServiceReference : public QObject {
     Q_OBJECT
-    Q_DISABLE_COPY_MOVE(AudioTempoService)
+    Q_DISABLE_COPY_MOVE(ServiceReference)
     QML_ELEMENT
-    QML_SINGLETON
 
-    Q_PROPERTY(qreal averageBeatsPerMinute READ averageBeatsPerMinute NOTIFY averageBeatsPerMinuteChanged)
+    Q_PROPERTY(Service *service READ service WRITE setService NOTIFY serviceChanged)
 
 public:
-    explicit AudioTempoService(QObject *parent = nullptr);
+    explicit ServiceReference(Service *service = nullptr, QObject *parent = nullptr);
 
-    [[nodiscard]] qreal averageBeatsPerMinute() const;
+    [[nodiscard]] Service *service() const;
+    void setService(Service *service);
 
 signals:
-    void beatDetected(qreal beatTimePointMilliseconds, qreal beatsPerMinute);
-    void averageBeatsPerMinuteChanged();
-
-protected:
-    virtual void connectToProcessingWorker(const AudioProcessingWorker *processingWorker) const override final;
-    virtual void disconnectFromProcessingWorker(const AudioProcessingWorker *processingWorker) const override final;
-
-private slots:
-    void processingWorkerBeatDetected(qreal beatTimePointMilliseconds, qreal beatsPerMinute);
-    void processingWorkerAverageBeatsPerMinuteChanged(qreal averageBeatsPerMinute);
+    void serviceChanged();
 
 private:
-    qreal m_averageBeatsPerMinute;
+    Service *m_service;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

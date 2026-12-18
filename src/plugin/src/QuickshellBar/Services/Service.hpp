@@ -20,39 +20,40 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - From plugin/src/Caelestia/Services/serviceref.cpp
-*   - Code for service reference
+* - From plugin/src/Caelestia/Services/service.hpp
+*   - Code for abstract reference-counting service
 *
 ****************/
 
-#include "ServiceReference.hpp"
+#ifndef QUICKSHELL_BAR_SERVICE_HPP
+#define QUICKSHELL_BAR_SERVICE_HPP
+
+#include <QHash>
+#include <QObject>
 
 
 
-ServiceReference::ServiceReference(Service *const service, QObject *const parent) : QObject(parent),
-m_service(service) {
-    if (m_service != nullptr) {
-        m_service->addServiceReference(this);
-    }
-}
+namespace QuickshellBar::Services {
 
-Service *ServiceReference::service() const {
-    return m_service;
-}
+class Service : public QObject {
+    Q_OBJECT
+    Q_DISABLE_COPY_MOVE(Service)
 
-void ServiceReference::setService(Service *const service) {
-    if (m_service == service) {
-        return;
-    }
+public:
+    explicit Service(QObject *parent = nullptr);
+    virtual ~Service() = default;
 
-    if (m_service != nullptr) {
-        m_service->removeServiceReference(this);
-    }
+    void addServiceReference(const QObject *serviceReference);
+    void removeServiceReference(const QObject *serviceReference);
 
-    m_service = service;
-    emit serviceChanged();
+protected:
+    virtual void start() = 0;
+    virtual void stop() = 0;
 
-    if (m_service != nullptr) {
-        m_service->addServiceReference(this);
-    }
-}
+private:
+    QHash<const QObject *, QMetaObject::Connection> m_serviceReferences;
+};
+
+} // namespace QuickshellBar::Services
+
+#endif

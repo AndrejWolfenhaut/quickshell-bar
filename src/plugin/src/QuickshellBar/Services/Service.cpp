@@ -31,6 +31,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 Service::Service(QObject *const parent) : QObject(parent) {}
 
 void Service::addServiceReference(const QObject *const serviceReference) {
@@ -70,3 +72,5 @@ void Service::removeServiceReference(const QObject *const serviceReference) {
         stop();
     }
 }
+
+} // namespace QuickshellBar::Services

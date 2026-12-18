@@ -23,6 +23,7 @@
 # - From plugin/CMakeLists.txt
 #   - QML project setup
 #   - Importing additional libraries (Sensors, PipeWire, Aubio)
+#   - Including header-only helpers
 # - From plugin/cmake/qml-module.cmake
 #   - qml_module function
 #
@@ -56,6 +57,13 @@ find_package(SPSCQueue CONFIG REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Pipewire IMPORTED_TARGET libpipewire-0.3 REQUIRED)
 pkg_check_modules(Aubio IMPORTED_TARGET aubio REQUIRED)
+
+#
+# Header-only helpers
+#
+
+add_library(quickshell-bar-utils INTERFACE)
+target_include_directories(quickshell-bar-utils INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 #
 # Helper function for QML modules
@@ -125,4 +133,4 @@ endfunction()
 # Deleagte to core module
 #
 
-add_subdirectory(src/QuickshellBar)
+add_subdirectory(src/QuickshellBar/Services)

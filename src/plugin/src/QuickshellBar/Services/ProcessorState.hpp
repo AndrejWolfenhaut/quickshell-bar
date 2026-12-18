@@ -30,6 +30,7 @@
 
 
 
+namespace QuickshellBar::Services {
 
 struct ProcessorTimes {
     qint64 m_idleTime;
@@ -85,5 +86,7 @@ private:
     ProcessorAvailability m_availability;
     qreal m_usedPercent;
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

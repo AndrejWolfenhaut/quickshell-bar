@@ -20,38 +20,43 @@
 * In the following section of every source file, the relevant reused code and/or ideas is/are described in best effort.
 * If there are none, this comment ends here.
 *
-* - From plugin/src/Caelestia/Services/serviceref.hpp
+* - From plugin/src/Caelestia/Services/serviceref.cpp
 *   - Code for service reference
 *
 ****************/
 
-#ifndef QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
-#define QUICKSHELL_BAR_SERVICE_REFERENCE_HPP
-
-#include <qqmlintegration.h>
-
-#include "Service.hpp"
+#include "ServiceReference.hpp"
 
 
 
-class ServiceReference : public QObject {
-    Q_OBJECT
-    Q_DISABLE_COPY_MOVE(ServiceReference)
-    QML_ELEMENT
+namespace QuickshellBar::Services {
 
-    Q_PROPERTY(Service *service READ service WRITE setService NOTIFY serviceChanged)
+ServiceReference::ServiceReference(Service *const service, QObject *const parent) : QObject(parent),
+m_service(service) {
+    if (m_service != nullptr) {
+        m_service->addServiceReference(this);
+    }
+}
 
-public:
-    explicit ServiceReference(Service *service = nullptr, QObject *parent = nullptr);
+Service *ServiceReference::service() const {
+    return m_service;
+}
 
-    [[nodiscard]] Service *service() const;
-    void setService(Service *service);
+void ServiceReference::setService(Service *const service) {
+    if (m_service == service) {
+        return;
+    }
 
-signals:
-    void serviceChanged();
+    if (m_service != nullptr) {
+        m_service->removeServiceReference(this);
+    }
 
-private:
-    Service *m_service;
-};
+    m_service = service;
+    emit serviceChanged();
 
-#endif
+    if (m_service != nullptr) {
+        m_service->addServiceReference(this);
+    }
+}
+
+} // namespace QuickshellBar::Services

@@ -35,6 +35,8 @@
 
 
 
+namespace QuickshellBar::Services {
+
 /*
 * Nomenclature:
 * - CPU: The whole CPU, all cores in total, also the physical chip
@@ -87,5 +89,7 @@ private:
     void sourcePossibleCores();
     void sourceProcessorStates();
 };
+
+} // namespace QuickshellBar::Services
 
 #endif

@@ -28,7 +28,7 @@
 
 
 
-namespace Audio {
+namespace QuickshellBar::Services::Audio {
 
 qsizetype numSamplesForDurationMilliseconds(const qint64 durationMilliseconds) {
     return static_cast<qsizetype>(std::ceil(static_cast<double>(durationMilliseconds) * (static_cast<double>(cx_sampleRateHertz) / 1000.0)));
@@ -38,4 +38,4 @@ qint64 durationMillisecondsForNumSamples(const qsizetype numSamples) {
     return static_cast<qint64>(std::floor(1000.0 * (static_cast<double>(numSamples) / static_cast<double>(cx_sampleRateHertz))));
 }
 
-} // namespace Audio
+} // namespace QuickshellBar::Services::Audio
