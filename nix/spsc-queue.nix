@@ -37,7 +37,5 @@
     hash = "sha256-u1jFzHF15FBkzdnbQGvmR9OOYPGPGVs9kyvY17LuTH4=";
   };
 
-  patches = [ ./patches/spsc-queue/appease-automoc.patch ];
-
   nativeBuildInputs = [ cmake ];
 }
