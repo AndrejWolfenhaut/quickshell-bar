@@ -91,6 +91,7 @@ stdenv.mkDerivation {
         ../src/CMakeLists.txt
         ../src/shell
         ../LICENSE
+        ../LICENSE_3RD_PARTY
       ]
     );
   };
