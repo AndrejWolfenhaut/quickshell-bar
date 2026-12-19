@@ -27,21 +27,29 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
+
 #include "Service.hpp"
 
 
 
 namespace QuickshellBar::Services {
 
+namespace {
+
+Q_LOGGING_CATEGORY(services, "QuickshellBar.Services.Service")
+
+} // namespace
+
 Service::Service(QObject *const parent) : QObject(parent) {}
 
 void Service::addServiceReference(const QObject *const serviceReference) {
     if (serviceReference == nullptr) {
-        std::cerr << "[Service] Could not add service reference: Service reference is NULL!" << std::endl;
+        qCWarning(services) << "Could not add service reference: Service reference is NULL!";
         return;
     }
     if (m_serviceReferences.contains(serviceReference)) {
-        std::cerr << "[Service] Could not add service reference: Service reference already added!" << std::endl;
+        qCWarning(services) << "Could not add service reference: Service reference already added!";
         return;
     }
 
@@ -57,11 +65,11 @@ void Service::addServiceReference(const QObject *const serviceReference) {
 
 void Service::removeServiceReference(const QObject *const serviceReference) {
     if (serviceReference == nullptr) {
-        std::cerr << "[Service] Could not remove service reference: Service reference is NULL!" << std::endl;
+        qCWarning(services) << "Could not remove service reference: Service reference is NULL!";
         return;
     }
     if (!m_serviceReferences.contains(serviceReference)) {
-        std::cerr << "[Service] Could not add service reference: Service reference not added!" << std::endl;
+        qCWarning(services) << "Could not add service reference: Service reference not added!";
         return;
     }
 

@@ -27,6 +27,7 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
 #include <QCoreApplication>
 
 #include "Worker.hpp"
@@ -35,13 +36,19 @@
 
 namespace QuickshellBar::Services {
 
+namespace {
+
+Q_LOGGING_CATEGORY(worker, "QuickshellBar.Services.Worker")
+
+} // namespace
+
 Worker::Worker() : QObject(nullptr),
 m_thread(nullptr),
 m_isInterruptionRequested{false} {}
 
 Worker::~Worker() {
     if (isRunning()) {
-        std::cerr << "[Worker] Warning: tried to destroy still running worker!" << std::endl;
+        qCWarning(worker) << "Warning: tried to destroy still running worker!";
     }
 }
 

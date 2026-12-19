@@ -58,7 +58,6 @@ protected slots:
 private:
     QTimer m_timer;
 
-    // TODO: Source file headers
     qint64 m_intervalMilliseconds;
 
     bool m_isRunning;

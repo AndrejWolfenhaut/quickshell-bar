@@ -27,11 +27,19 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
+
 #include "ProcessorState.hpp"
 
 
 
 namespace QuickshellBar::Services {
+
+namespace {
+
+Q_LOGGING_CATEGORY(processorState, "QuickshellBar.Services.ProcessorState")
+
+} // namespace
 
 using namespace Qt::StringLiterals;
 
@@ -67,13 +75,12 @@ QString ProcessorState::availability() const {
         case ProcessorState::ProcessorAvailability::Online:
             return u"online"_s;
         default:
-            std::cerr
-                << "[ProcessorState] Availability (0x"
+            qCWarning(processorState)
+                << "Availability (0x"
                 << std::hex
                 << static_cast<quint8>(m_availability)
                 << std::dec
-                << ") is invalid!"
-                << std::endl;
+                << ") is invalid!";
             return u"invalid"_s;
     }
 }

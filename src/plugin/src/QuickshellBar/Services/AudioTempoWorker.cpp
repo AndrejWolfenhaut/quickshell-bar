@@ -27,6 +27,7 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
 #include <QtNumeric>
 
 #include "AudioTempoWorker.hpp"
@@ -34,6 +35,12 @@
 
 
 namespace QuickshellBar::Services {
+
+namespace {
+
+Q_LOGGING_CATEGORY(audioTempoWorker, "QuickshellBar.Services.AudioTempoWorker")
+
+} // namespace
 
 const quint32 AudioTempoWorker::sm_aubioWindowSize = 4096u;
 const quint32 AudioTempoWorker::sm_aubioHopSize = 512u;
@@ -45,7 +52,7 @@ m_aubioOutput(new_fvec(1u)),
 m_isAubioInitialized(m_aubioTempo != nullptr && m_aubioInput != nullptr && m_aubioOutput != nullptr),
 m_beatsPerMinuteRunningAverage(static_cast<qreal>(120.0)) {
     if (!m_isAubioInitialized) {
-        std::cerr << "[AudioTempoWorker] Error initializing Aubio! Disabling tempo analysis..." << std::endl;
+        qCWarning(audioTempoWorker) << "Error initializing Aubio! Disabling tempo analysis...";
     }
 }
 

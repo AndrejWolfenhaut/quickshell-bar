@@ -30,6 +30,7 @@
 #include <iostream>
 #include <functional>
 
+#include <QLoggingCategory>
 #include <QByteArray>
 
 #include <sensors/sensors.h>
@@ -41,6 +42,8 @@
 namespace QuickshellBar::Services::Sensors {
 
 namespace {
+
+Q_LOGGING_CATEGORY(sensors, "QuickshellBar.Services.Sensors")
 
 //
 // Init OK flag and once flag
@@ -55,7 +58,7 @@ std::once_flag g_initOnceFlag;
 
 static void init() {
     if (sensors_init(nullptr) != 0) {
-        std::cerr << "[Sensors] Sensors initialization failed!" << std::endl;
+        qCWarning(sensors) << "Sensors initialization failed!";
         g_initOKAtomic.store(false, std::memory_order_release);
         return;
     }
@@ -81,7 +84,7 @@ static void ensureInit() {
     char *const sensorsFeatureLabelRaw = sensors_get_label(sensorsChipName, sensorsFeature);
     if (sensorsFeatureLabelRaw == nullptr) {
         // TODO: How do we print the chip and feature?
-        std::cerr << "[Sensors] Could not get sensors feature label for chip " << sensorsChipName->path << std::endl;
+        qCWarning(sensors) << "Could not get sensors feature label for chip " << sensorsChipName->path;
         return {};
     }
 
@@ -140,7 +143,7 @@ static void forEachTemperatureFeature(
 
     double value = 0.0;
     if (sensors_get_value(sensorsChipName, sensorsTemperatureSubfeature->number, &value) != 0) {
-        std::cerr << "[Sensors] Could not read temperature input!" << std::endl;
+        qCWarning(sensors) << "Could not read temperature input!";
         return std::nullopt;
     }
     else {

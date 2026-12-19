@@ -29,6 +29,7 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
 #include <QFile>
 #include <QRegularExpression>
 
@@ -38,6 +39,12 @@
 
 
 namespace QuickshellBar::Services {
+
+namespace {
+
+Q_LOGGING_CATEGORY(processorService, "QuickshellBar.Services.ProcessorService")
+
+} // namespace
 
 using namespace Qt::StringLiterals;
 
@@ -106,7 +113,7 @@ void ProcessorService::tick() {
 void ProcessorService::sourceCPUModelName() {
     QFile originFile(u"/proc/cpuinfo"_s);
     if (!originFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        std::cerr << "[ProcessorService] Could not open /proc/cpuinfo! Proceeding with unknown model name..." << std::endl;
+        qCWarning(processorService) << "Could not open /proc/cpuinfo! Proceeding with unknown model name...";
         return;
     }
     const QString originText = QString::fromLatin1(originFile.readAll());
@@ -115,7 +122,7 @@ void ProcessorService::sourceCPUModelName() {
     static const QRegularExpression cpuModelNameRegex(u"model name[\\t ]*:[\\t ]*(.+)"_s);
     const QRegularExpressionMatch cpuModelNameRegexMatch = cpuModelNameRegex.match(originText);
     if (!cpuModelNameRegexMatch.hasMatch()) {
-        std::cerr << "[ProcessorService] Model name field not found in /proc/cpuinfo! Proceeding with unknown model name..." << std::endl;
+        qCWarning(processorService) << "Model name field not found in /proc/cpuinfo! Proceeding with unknown model name...";
         return;
     }
 
@@ -137,7 +144,7 @@ void ProcessorService::sourceCPUModelName() {
 void ProcessorService::sourcePossibleCores() {
     QFile originFile(u"/sys/devices/system/cpu/possible"_s);
     if (!originFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        std::cerr << "[ProcessorService] Could not open /sys/devices/system/cpu/possible! Disabling by-core usage..." << std::endl;
+        qCWarning(processorService) << "Could not open /sys/devices/system/cpu/possible! Disabling by-core usage...";
         return;
     }
     const QString originText = QString::fromLatin1(originFile.readAll());
@@ -146,7 +153,7 @@ void ProcessorService::sourcePossibleCores() {
     static const QRegularExpression possibleCoresRegex(u"^\\d+-\\d+(?:,\\d+-\\d+)*$"_s);
     const QRegularExpressionMatch possibleCoresRegexMatch = possibleCoresRegex.match(originText);
     if (!possibleCoresRegexMatch.hasMatch()) {
-        std::cerr << "[ProcessorService] /sys/devices/system/cpu/possible seems to be malformed! Disabling by-core usage..." << std::endl;
+        qCWarning(processorService) << "/sys/devices/system/cpu/possible seems to be malformed! Disabling by-core usage...";
         return;
     }
 
@@ -156,7 +163,7 @@ void ProcessorService::sourcePossibleCores() {
         const QStringList possibleCoresRangeParts = possibleCoresRange.split(u"-"_s);
 
         if (possibleCoresRangeParts.size() != 2ll) {
-            std::cerr << "[ProcessorService] /sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage..." << std::endl;
+            qCWarning(processorService) << "/sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage...";
             return;
         }
 
@@ -165,7 +172,7 @@ void ProcessorService::sourcePossibleCores() {
         const qsizetype possibleCoresRangeStart = possibleCoresRangeParts.at(0ll).toLongLong(&possibleCoresRangeStartOK);
         const qsizetype possibleCoresRangeStop = possibleCoresRangeParts.at(1ll).toLongLong(&possibleCoresRangeStopOK);
         if (!possibleCoresRangeStartOK || !possibleCoresRangeStopOK) {
-            std::cerr << "[ProcessorService] /sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage..." << std::endl;
+            qCWarning(processorService) << "/sys/devices/system/cpu/possible seems to be malformed even though the regex check succeeded! Disabling by-core usage...";
             return;
         }
 
@@ -183,7 +190,7 @@ void ProcessorService::sourcePossibleCores() {
 void ProcessorService::sourceProcessorStates() {
     QFile originFile(u"/proc/stat"_s);
     if (!originFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        std::cerr << "[ProcessorService] Could not open /proc/stat! Skipping usage update..." << std::endl;
+        qCWarning(processorService) << "Could not open /proc/stat! Skipping usage update...";
         return;
     }
     const QStringList originLines = QString::fromLatin1(originFile.readAll()).split(u"\n"_s);
@@ -201,18 +208,17 @@ void ProcessorService::sourceProcessorStates() {
         static const QRegularExpression processorTimesRegex(u"^cpu(\\d*)(?:[\\t ]+\\d+){4,10}$"_s);
         const QRegularExpressionMatch processorTimesRegexMatch = processorTimesRegex.match(originLine);
         if (!processorTimesRegexMatch.hasMatch()) {
-            std::cerr << "[ProcessorService] A line of /proc/stat starting with \"cpu\" seems to be malformed! Skipping usage update..." << std::endl;
+            qCWarning(processorService) << "A line of /proc/stat starting with \"cpu\" seems to be malformed! Skipping usage update...";
             return;
         }
 
         static const QRegularExpression processorTimesSplitRegex(u"[\\t ]+"_s);
         const QStringList originLineColumns = originLine.split(processorTimesSplitRegex);
         if (originLineColumns.size() < 5ll || originLineColumns.size() > 11ll) {
-            std::cerr
-                << "[ProcessorService] A line of /proc/stat starting with \"cpu\" has an invalid number ("
+            qCWarning(processorService)
+                << "A line of /proc/stat starting with \"cpu\" has an invalid number ("
                 << originLineColumns.size()
-                << ") of columns! Skipping usage update..."
-                << std::endl;
+                << ") of columns! Skipping usage update...";
             return;
         }
 
@@ -222,11 +228,10 @@ void ProcessorService::sourceProcessorStates() {
             bool processorTimeOK = false;
             const qint64 processorTime = originLineColumns[originLineColumnIndex].toLongLong(&processorTimeOK);
             if (!processorTimeOK) {
-                std::cerr
-                    << "[ProcessorService] A column ("
+                qCWarning(processorService)
+                    << "A column ("
                     << originLineColumns[originLineColumnIndex].toStdString()
-                    << ") of a line of /proc/stat starting with \"cpu\" can not be converted to an integer! Skipping usage update..."
-                    << std::endl;
+                    << ") of a line of /proc/stat starting with \"cpu\" can not be converted to an integer! Skipping usage update...";
                 return;
             }
             if (originLineColumnIndex == 4ll || originLineColumnIndex == 5ll) {
@@ -242,11 +247,10 @@ void ProcessorService::sourceProcessorStates() {
             bool onlineCoreIndexOK = false;
             const qsizetype onlineCoreIndex = onlineCoreIndexString.toLongLong(&onlineCoreIndexOK);
             if (!onlineCoreIndexOK) {
-                std::cerr
-                    << "[ProcessorService] A core index ("
+                qCWarning(processorService)
+                    << "A core index ("
                     << onlineCoreIndexString.toStdString()
-                    << ") in a line of /proc/stat starting with \"cpu<core index>\" can not be converted to an integer! Skipping usage update..."
-                    << std::endl;
+                    << ") in a line of /proc/stat starting with \"cpu<core index>\" can not be converted to an integer! Skipping usage update...";
                 return;
             }
             onlineCoreIndices << onlineCoreIndex;
@@ -278,7 +282,7 @@ void ProcessorService::sourceCPUTemperature() {
     const qreal newCPUTemperature = cpuTemperature.value_or(static_cast<qreal>(0.0));
 
     if (!cpuTemperature.has_value()) {
-        std::cerr << "[ProcessorService] Could not source CPU temperature!" << std::endl;
+        qCWarning(processorService) << "Could not source CPU temperature!";
     }
 
     if (std::abs(newCPUTemperature - m_cpuTemperature) < static_cast<qreal>(0.05)) {

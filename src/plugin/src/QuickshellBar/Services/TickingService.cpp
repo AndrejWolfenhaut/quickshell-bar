@@ -28,24 +28,31 @@
 #include <chrono>
 #include <iostream>
 
+#include <QLoggingCategory>
+
 #include "TickingService.hpp"
 
 
 
 namespace QuickshellBar::Services {
 
+namespace {
+
+Q_LOGGING_CATEGORY(tickingService, "QuickshellBar.Services.TickingService")
+
+} // namepsace
+
 TickingService::TickingService(QObject *const parent, const qint64 intervalMilliseconds) : Service(parent),
 m_timer(this),
 m_intervalMilliseconds(std::max(intervalMilliseconds, 1ll)),
 m_isRunning(false) {
     if (m_intervalMilliseconds != intervalMilliseconds) {
-        std::cerr
-            << "[TickingService] Could not initialize interval to requested value "
+        qCWarning(tickingService)
+            << "Could not initialize interval to requested value "
             << intervalMilliseconds
             << "ms! Fallback to "
             << m_intervalMilliseconds
-            << "ms..."
-            << std::endl;
+            << "ms...";
     }
 
     m_timer.setTimerType(Qt::PreciseTimer);
@@ -59,11 +66,10 @@ qint64 TickingService::intervalMilliseconds() const {
 
 void TickingService::setIntervalMilliseconds(const qint64 intervalMilliseconds) {
     if (intervalMilliseconds <= 0ll) {
-        std::cerr
-            << "[TickingService] Could not set interval to requested value "
+        qCWarning(tickingService)
+            << "Could not set interval to requested value "
             << intervalMilliseconds
-            << "ms! Ignoring..."
-            << std::endl;
+            << "ms! Ignoring...";
         return;
     }
 

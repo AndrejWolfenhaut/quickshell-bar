@@ -27,6 +27,8 @@
 
 #include <iostream>
 
+#include <QLoggingCategory>
+
 #include <spa/param/audio/format-utils.h>
 
 #include "AudioCapturingWorker.hpp"
@@ -43,6 +45,12 @@
 
 namespace QuickshellBar::Services {
 
+namespace {
+
+Q_LOGGING_CATEGORY(audioCapturingWorker, "QuickshellBar.Services.AudioCapturingWorker")
+
+} // namespace
+
 const qint64 AudioCapturingWorker::sm_interruptionCheckIntervalMilliseconds = 20ll;
 
 AudioCapturingWorker::AudioCapturingWorker() : Worker(),
@@ -56,7 +64,7 @@ void AudioCapturingWorker::connectSampleQueue(const QSharedPointer<AudioSampleQu
     doWhileNotRunning([this, sampleQueue]() -> void {
         // This shared pointer goes out of scope, but a copy is inserted into the set.
         if (m_sampleQueues.contains(sampleQueue)) {
-            std::cerr << "[AudioCapturingWorker - Main thread] Could not connect audio sample queue: Already connected!" << std::endl;
+            qCWarning(audioCapturingWorker) << "Could not connect audio sample queue: Already connected!";
             return;
         }
         m_sampleQueues.insert(sampleQueue);
@@ -68,7 +76,7 @@ void AudioCapturingWorker::disconnectSampleQueue(const QSharedPointer<AudioSampl
 
     doWhileNotRunning([this, sampleQueue]() -> void {
         if (!m_sampleQueues.contains(sampleQueue)) {
-            std::cerr << "[AudioCapturingWorker - Main thread] Could not disconnect audio sample queue: Not connected!" << std::endl;
+            qCWarning(audioCapturingWorker) << "Could not disconnect audio sample queue: Not connected!";
             return;
         }
         m_sampleQueues.remove(sampleQueue);
@@ -101,7 +109,7 @@ void AudioCapturingWorker::startRunning() {
 
     m_pwMainLoop = pw_main_loop_new(nullptr);
     if (m_pwMainLoop == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not initialize the PipeWire main loop! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not initialize the PipeWire main loop! Aborting...";
         pw_deinit();
         pw_log_topic_unregister(&m_pwLogTopic);
         return;
@@ -109,7 +117,7 @@ void AudioCapturingWorker::startRunning() {
 
     pw_loop *const pwLoop = pw_main_loop_get_loop(m_pwMainLoop);
     if (pwLoop == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not get the PipeWire loop from the PipeWire main loop! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not get the PipeWire loop from the PipeWire main loop! Aborting...";
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
         pw_log_topic_unregister(&m_pwLogTopic);
@@ -128,7 +136,7 @@ void AudioCapturingWorker::startRunning() {
         nullptr
     );
     if (pwStreamProperties == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not create the PipeWire stream properties! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not create the PipeWire stream properties! Aborting...";
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
         pw_log_topic_unregister(&m_pwLogTopic);
@@ -145,7 +153,7 @@ void AudioCapturingWorker::startRunning() {
 
     m_pwStream = pw_stream_new_simple(pwLoop, "quickshell-bar", pwStreamProperties, &pwStreamEvents, static_cast<void *>(this));
     if (m_pwStream == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not create the PipeWire stream! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not create the PipeWire stream! Aborting...";
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
         pw_log_topic_unregister(&m_pwLogTopic);
@@ -166,7 +174,7 @@ void AudioCapturingWorker::startRunning() {
     const spa_pod *spaPodsPWStreamParams[1];
     spaPodsPWStreamParams[0] = spa_format_audio_raw_build(&spaPodBuilder, SPA_PARAM_EnumFormat, &spaAudioInfoRawPWStreamFormat);
     if (spaPodsPWStreamParams[0] == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not create the SPA POD for the PipeWire stream parameters! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not create the SPA POD for the PipeWire stream parameters! Aborting...";
         pw_stream_destroy(m_pwStream);
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
@@ -187,7 +195,7 @@ void AudioCapturingWorker::startRunning() {
         static_cast<quint32>(sizeof(spaPodsPWStreamParams) / sizeof(spaPodsPWStreamParams[0]))
     );
     if (pwStreamConnectError != 0) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not connect to the PipeWire stream! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not connect to the PipeWire stream! Aborting...";
         pw_stream_destroy(m_pwStream);
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
@@ -204,7 +212,7 @@ void AudioCapturingWorker::startRunning() {
         static_cast<void *>(this)
     );
     if (pwTimer == nullptr) {
-        std::cerr << "[AudioCapturingWorker - PipeWire Main Loop Thread] Could not create the PipeWire timer! Aborting..." << std::endl;
+        qCWarning(audioCapturingWorker) << "Could not create the PipeWire timer! Aborting...";
         pw_stream_destroy(m_pwStream);
         pw_main_loop_destroy(m_pwMainLoop);
         pw_deinit();
