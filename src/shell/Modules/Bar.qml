@@ -22,8 +22,8 @@
 *
 ****************/
 
-import Quickshell
 import QtQuick
+import Quickshell
 import qs.Modules
 import qs.Services
 
@@ -52,15 +52,10 @@ Variants {
 
       required property var modelData
 
-      Rectangle {
+      Spacer {
         id: barExternalSpacerLeft
 
-        color: 'transparent'
-
         anchors.left: parent.left
-
-        implicitWidth: Config.barExternalXSpacing
-        implicitHeight: Config.barHeight
       }
 
       ModuleGroup {
@@ -91,15 +86,10 @@ Variants {
       }
 
 
-      Rectangle {
+      Spacer {
         id: barExternalSpacerRight
 
-        color: 'transparent'
-
         anchors.right: parent.right
-
-        implicitWidth: Config.barExternalXSpacing
-        implicitHeight: Config.barHeight
       }
     }
   }
