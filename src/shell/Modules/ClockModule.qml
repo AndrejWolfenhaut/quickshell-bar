@@ -33,7 +33,7 @@ Module {
 
     property var precision: SystemClock.Minutes
 
-    implicitWidth: clockModuleText.implicitWidth + 2 * Config.moduleExternalSpacing
+    implicitWidth: clockModuleText.implicitWidth + 2 * Config.moduleExternalXSpacing
 
     Text {
         id: clockModuleText

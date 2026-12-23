@@ -28,5 +28,5 @@ import qs.Services
 
 
 Row {
-  spacing: Config.barInternalSpacing
+  spacing: Config.barInternalXSpacing
 }

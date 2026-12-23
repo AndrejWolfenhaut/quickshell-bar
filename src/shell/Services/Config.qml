@@ -29,12 +29,26 @@ import Quickshell
 
 
 Singleton {
+    //
+    // Bar
+    //
+
     readonly property real barHeight: 30
-    readonly property real barExternalSpacing: 20
-    readonly property real barInternalSpacing: 10
+
+    readonly property real barExternalXSpacing: 20
+    readonly property real barBottomYSpacing: 10
+
+    readonly property real barInternalXSpacing: 10
+
+    //
+    // Modules
+    //
 
     readonly property real moduleBorderWidth: 2
-    readonly property real moduleRadius: barHeight / 2
-    readonly property real moduleExternalSpacing: 15
-    readonly property real moduleInternalSpacing: 10
+    readonly property real moduleBorderRadius: barHeight / 2
+
+    readonly property real moduleExternalXSpacing: 15
+    readonly property real moduleExternalYSpacing: 0.4 * moduleExternalXSpacing
+    
+    readonly property real moduleInternalXSpacing: 10
 }

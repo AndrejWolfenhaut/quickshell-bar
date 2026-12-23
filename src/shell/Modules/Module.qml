@@ -33,7 +33,7 @@ Rectangle {
 
   color: moduleColor
 
-  radius: Config.moduleRadius
+  radius: Config.moduleBorderRadius
 
   border.width: Config.moduleBorderWidth
   border.color: moduleBorderColor

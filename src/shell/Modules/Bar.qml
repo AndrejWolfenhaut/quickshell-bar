@@ -26,7 +26,6 @@ import Quickshell
 import QtQuick
 import qs.Modules
 import qs.Services
-import QuickshellBar.Services
 
 
 
@@ -37,31 +36,25 @@ PanelWindow {
     right: true
   }
 
-  implicitHeight: Math.max(...[barExternalSpacerLeft, moduleGroupLeft, moduleGroupRight, barExternalSpacerLeft].map((child) => child.implicitHeight))
-
-  ServiceReference {
-    id: audioTempoServiceReference
-    service: AudioTempoService
+  surfaceFormat {
+    opaque: false
   }
+
+  implicitHeight: Math.max(...[moduleGroupLeft, moduleGroupRight].map((child) => child.implicitHeight))
+
+  color: 'transparent'
+
+  margins.bottom: Config.barBottomYSpacing
 
   Rectangle {
     id: barExternalSpacerLeft
 
-    color: 'green'
+    color: 'transparent'
 
     anchors.left: parent.left
 
-    implicitWidth: Config.barExternalSpacing
+    implicitWidth: Config.barExternalXSpacing
     implicitHeight: Config.barHeight
-
-    MouseArea {
-      anchors.fill: parent
-
-      onClicked: {
-        console.log('Quitting...');
-        Qt.quit()
-      }
-    }
   }
 
   ModuleGroup {
@@ -75,6 +68,10 @@ PanelWindow {
   
     anchors.right: barExternalSpacerRight.left
 
+    SystemTrayModule {
+      moduleColor: 'red'
+      moduleBorderColor: 'blue'
+    }
 
     VolumeModule {
       moduleColor: 'red'
@@ -85,56 +82,17 @@ PanelWindow {
       moduleColor: 'red'
       moduleBorderColor: 'blue'
     }
-
-    Connections {
-      target: AudioTempoService
-      function onBeatDetected(beatTimePointMilliseconds, beatsPerMinute) {
-        console.log(`Beat detected! (${beatTimePointMilliseconds.toFixed(3)}ms, ${beatsPerMinute.toFixed(3)}bpm)`)
-      }
-      function onAverageBeatsPerMinuteChanged() {
-        console.log(`Average BPM changed! (${AudioTempoService.averageBeatsPerMinute.toFixed(3)}bpm)`)
-      }
-    }
-
-    Timer {
-      interval: 500
-      running: false;
-      repeat: true
-      onTriggered: {
-        console.log('Booping AudioTempoService...')
-        if (audioTempoServiceReference.service === AudioTempoService) {
-          audioTempoServiceReference.service = null
-        }
-        else {
-          audioTempoServiceReference.service = AudioTempoService
-        }
-      }
-    }
   }
 
 
   Rectangle {
     id: barExternalSpacerRight
 
-    color: 'green'
+    color: 'transparent'
 
     anchors.right: parent.right
 
-    implicitWidth: Config.barExternalSpacing
+    implicitWidth: Config.barExternalXSpacing
     implicitHeight: Config.barHeight
-
-    MouseArea {
-      anchors.fill: parent
-
-      onClicked: {
-        console.log('Booping AudioTempoService manually...')
-        if (audioTempoServiceReference.service === AudioTempoService) {
-          audioTempoServiceReference.service = null
-        }
-        else {
-          audioTempoServiceReference.service = AudioTempoService
-        }
-      }
-    }
   }
 }

@@ -22,6 +22,10 @@
 *
 ****************/
 
+// This allows showing platform menus.
+// For now, this is needed for the system tray module.
+//@ pragma UseQApplication
+
 import qs.Modules
 
 

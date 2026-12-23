@@ -31,11 +31,11 @@ Module {
     id: volumeModule
 
     implicitWidth: (
-        Config.moduleExternalSpacing +
+        Config.moduleExternalXSpacing +
         volumeModuleSinkText.implicitWidth +
-        Config.moduleInternalSpacing +
+        Config.moduleInternalXSpacing +
         volumeModuleSourceText.implicitWidth +
-        Config.moduleExternalSpacing
+        Config.moduleExternalXSpacing
     )
 
     readonly property var sinkVolumeThresholds: { return { silent: 0.0, quiet: 0.25, medium: 0.75, loud: 1.0 } }
@@ -77,7 +77,7 @@ Module {
         id: volumeModuleSinkText
 
         anchors.left: volumeModule.left
-        anchors.leftMargin: Config.moduleExternalSpacing
+        anchors.leftMargin: Config.moduleExternalXSpacing
         anchors.verticalCenter: volumeModuleSourceText.verticalCenter
 
         text: `${Math.round(100.0 * Audio.currentSinkVolume)}% ${volumeModule.sinkVolumeIcon}`
@@ -105,7 +105,7 @@ Module {
         id: volumeModuleSourceText
 
         anchors.right: volumeModule.right
-        anchors.rightMargin: Config.moduleExternalSpacing
+        anchors.rightMargin: Config.moduleExternalXSpacing
         anchors.verticalCenter: volumeModule.verticalCenter
 
         text: `${Math.round(100.0 * Audio.currentSourceVolume)}% ${volumeModule.sourceVolumeIcon}`
