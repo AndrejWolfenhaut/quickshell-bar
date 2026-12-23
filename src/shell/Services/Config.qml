@@ -33,6 +33,8 @@ Singleton {
     // Bar
     //
 
+    readonly property list<string> barMonitors: ['DP-1']
+
     readonly property real barHeight: 30
 
     readonly property real barExternalXSpacing: 20

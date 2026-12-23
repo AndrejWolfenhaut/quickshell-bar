@@ -29,70 +29,78 @@ import qs.Services
 
 
 
-PanelWindow {
-  anchors {
-    bottom: true
-    left: true
-    right: true
-  }
+Variants {
+  model: Quickshell.screens.filter((screen) => Config.barMonitors.includes(screen.name))
 
-  surfaceFormat {
-    opaque: false
-  }
+  delegate: Component {
+    PanelWindow {
+      surfaceFormat {
+        opaque: false
+      }
 
-  implicitHeight: Math.max(...[moduleGroupLeft, moduleGroupRight].map((child) => child.implicitHeight))
+      implicitHeight: Math.max(...[moduleGroupLeft, moduleGroupRight].map((child) => child.implicitHeight))
+      margins.bottom: Config.barBottomYSpacing
+      anchors {
+        bottom: true
+        left: true
+        right: true
+      }
 
-  color: 'transparent'
+      color: 'transparent'
 
-  margins.bottom: Config.barBottomYSpacing
+      screen: modelData
 
-  Rectangle {
-    id: barExternalSpacerLeft
+      required property var modelData
 
-    color: 'transparent'
+      Rectangle {
+        id: barExternalSpacerLeft
 
-    anchors.left: parent.left
+        color: 'transparent'
 
-    implicitWidth: Config.barExternalXSpacing
-    implicitHeight: Config.barHeight
-  }
+        anchors.left: parent.left
 
-  ModuleGroup {
-    id: moduleGroupLeft
-  
-    anchors.left: barExternalSpacerLeft.right
-  }
-  
-  ModuleGroup {
-    id: moduleGroupRight
-  
-    anchors.right: barExternalSpacerRight.left
+        implicitWidth: Config.barExternalXSpacing
+        implicitHeight: Config.barHeight
+      }
 
-    SystemTrayModule {
-      moduleColor: 'red'
-      moduleBorderColor: 'blue'
+      ModuleGroup {
+        id: moduleGroupLeft
+      
+        anchors.left: barExternalSpacerLeft.right
+      }
+      
+      ModuleGroup {
+        id: moduleGroupRight
+      
+        anchors.right: barExternalSpacerRight.left
+
+        SystemTrayModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
+
+        VolumeModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
+
+        ClockModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
+      }
+
+
+      Rectangle {
+        id: barExternalSpacerRight
+
+        color: 'transparent'
+
+        anchors.right: parent.right
+
+        implicitWidth: Config.barExternalXSpacing
+        implicitHeight: Config.barHeight
+      }
     }
-
-    VolumeModule {
-      moduleColor: 'red'
-      moduleBorderColor: 'blue'
-    }
-
-    ClockModule {
-      moduleColor: 'red'
-      moduleBorderColor: 'blue'
-    }
-  }
-
-
-  Rectangle {
-    id: barExternalSpacerRight
-
-    color: 'transparent'
-
-    anchors.right: parent.right
-
-    implicitWidth: Config.barExternalXSpacing
-    implicitHeight: Config.barHeight
   }
 }
