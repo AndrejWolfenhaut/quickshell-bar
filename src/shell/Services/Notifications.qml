@@ -31,7 +31,7 @@ import Quickshell
 Singleton {
     enum Urgency { UrgencyLow = 0, UrgencyNormal = 1, UrgencyCritical = 2 }
 
-    function sendNotification(summary: string, body: string, urgency: int) {
+    function sendNotification(summary: string, body: string, urgency: int): void {
         let urgencyString = undefined
 
         switch (urgency) {

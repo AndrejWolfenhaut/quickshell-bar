@@ -30,6 +30,19 @@ import qs.Services
 Module {
     id: volumeModule
 
+    readonly property string sinkVolumeIcon: getVolumeIcon(
+        Config.sinkVolumeThresholds,
+        Config.sinkVolumeIcons,
+        Audio.isCurrentSinkMuted,
+        Audio.currentSinkVolume
+    )
+    readonly property string sourceVolumeIcon: getVolumeIcon(
+        Config.sourceVolumeThresholds,
+        Config.sourceVolumeIcons,
+        Audio.isCurrentSourceMuted,
+        Audio.currentSourceVolume
+    )
+
     implicitWidth: (
         Config.moduleExternalXSpacing +
         volumeModuleSinkText.implicitWidth +
@@ -37,16 +50,6 @@ Module {
         volumeModuleSourceText.implicitWidth +
         Config.moduleExternalXSpacing
     )
-
-    readonly property var sinkVolumeThresholds: { return { silent: 0.0, quiet: 0.25, medium: 0.75, loud: 1.0 } }
-    readonly property var sinkVolumeIcons: { return { muted: '', silent: '', quiet: '', medium: '', loud: '' } }
-    readonly property string sinkVolumeIcon: getVolumeIcon(sinkVolumeThresholds, sinkVolumeIcons, Audio.isCurrentSinkMuted, Audio.currentSinkVolume)
-
-    readonly property var sourceVolumeThresholds: { return { silent: 0.0, quiet: 0.25, medium: 0.75, loud: 1.0 } }
-    readonly property var sourceVolumeIcons: { return { muted: '', silent: '', quiet: '', medium: '', loud: '' } }
-    readonly property string sourceVolumeIcon: getVolumeIcon(sourceVolumeThresholds, sourceVolumeIcons, Audio.isCurrentSourceMuted, Audio.currentSourceVolume)
-
-
 
     function getVolumeIcon(volumeThresholds: var, volumeIcons: var, isMuted: bool, volume: real): string {
         if (isMuted) {
@@ -70,8 +73,6 @@ Module {
             return volumeIcons.loud
         }
     }
-
-
 
     Text {
         id: volumeModuleSinkText

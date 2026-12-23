@@ -31,12 +31,12 @@ Rectangle {
   required property string moduleColor
   required property string moduleBorderColor
 
-  color: moduleColor
-
+  implicitHeight: Config.barHeight
+  border {
+    width: Config.moduleBorderWidth
+    color: moduleBorderColor
+  }
   radius: Config.moduleBorderRadius
 
-  border.width: Config.moduleBorderWidth
-  border.color: moduleBorderColor
-
-  implicitHeight: Config.barHeight
+  color: moduleColor
 }

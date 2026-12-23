@@ -14,7 +14,6 @@ Module {
         id: systemTrayRow
 
         spacing: Config.moduleInternalXSpacing
-
         anchors.centerIn: systemTrayModule
 
         Repeater {
@@ -22,14 +21,14 @@ Module {
             
             Image {
                 required property var modelData
+                
+                readonly property int systemTrayEntryIndex: Positioner.index
 
                 width: Config.barHeight - Config.moduleExternalYSpacing
                 height: width
                 
                 source: modelData.icon
                 mipmap: true
-
-                readonly property int systemTrayEntryIndex: Positioner.index
 
                 MouseArea {
                     anchors.fill: parent

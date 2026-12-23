@@ -43,7 +43,7 @@ Singleton {
     readonly property real barInternalXSpacing: 10
 
     //
-    // Modules
+    // Modules (General)
     //
 
     readonly property real moduleBorderWidth: 2
@@ -53,4 +53,38 @@ Singleton {
     readonly property real moduleExternalYSpacing: 0.4 * moduleExternalXSpacing
     
     readonly property real moduleInternalXSpacing: 10
+
+    //
+    // Volume module
+    //
+
+    readonly property var volumeModule: ({
+        sinkVolumeThresholds: {
+            silent: 0.0,
+            quiet: 0.25,
+            medium: 0.75,
+            loud: 1.0
+        },
+        sinkVolumeIcons: {
+            muted: '',
+            silent: '',
+            quiet: '',
+            medium: '',
+            loud: ''
+        },
+
+        sourceVolumeThresholds: {
+            silent: 0.0,
+            quiet: 0.25,
+            medium: 0.75,
+            loud: 1.0
+        },
+        sourceVolumeIcons: {
+            muted: '',
+            silent: '',
+            quiet: '',
+            medium: '',
+            loud: ''
+        }
+    })
 }

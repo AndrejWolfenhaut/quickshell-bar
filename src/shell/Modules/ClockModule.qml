@@ -44,8 +44,6 @@ Module {
     }
 
     MouseArea {
-        id: clockModuleMouseArea
-
         anchors.fill: clockModule
 
         onClicked: {

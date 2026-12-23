@@ -34,23 +34,20 @@ Variants {
 
   delegate: Component {
     PanelWindow {
-      surfaceFormat {
-        opaque: false
-      }
-
-      implicitHeight: Math.max(...[moduleGroupLeft, moduleGroupRight].map((child) => child.implicitHeight))
-      margins.bottom: Config.barBottomYSpacing
+      required property var modelData
+      
       anchors {
         bottom: true
         left: true
         right: true
       }
+      margins.bottom: Config.barBottomYSpacing
+      implicitHeight: Math.max(...[moduleGroupLeft, moduleGroupRight].map((child) => child.implicitHeight))
 
       color: 'transparent'
 
       screen: modelData
-
-      required property var modelData
+      surfaceFormat.opaque: false
 
       Spacer {
         id: barExternalSpacerLeft
@@ -84,7 +81,6 @@ Variants {
           moduleBorderColor: 'blue'
         }
       }
-
 
       Spacer {
         id: barExternalSpacerRight
