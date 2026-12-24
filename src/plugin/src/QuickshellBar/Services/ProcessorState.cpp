@@ -90,25 +90,37 @@ qreal ProcessorState::usedPercent() const {
 }
 
 void ProcessorState::updateOnline(const ProcessorTimes &processorTimes) {
-    if (m_availability != ProcessorState::ProcessorAvailability::Online) {
-        m_availability = ProcessorState::ProcessorAvailability::Online;
-        emit availabilityChanged();
+    if (processorTimes.m_idleTime < m_prevIdleTime) {
+        qCWarning(processorState) << "New idle time is less than previous idle time! Skipping update...";
+        return;
+    }
+    if (processorTimes.m_totalTime < m_prevTotalTime) {
+        qCWarning(processorState) << "New total time is less than previous total time! Skipping update...";
+        return;
     }
 
-    const qint64 idleTimeDelta = processorTimes.m_idleTime > m_prevIdleTime
-        ? processorTimes.m_idleTime - m_prevIdleTime
-        : 0ll;
-    const qint64 totalTimeDelta = processorTimes.m_totalTime > m_prevTotalTime
-        ? processorTimes.m_totalTime - m_prevTotalTime
-        : 0ll;
-    const qreal usedPercent = totalTimeDelta > 0ll
-        ? (static_cast<qreal>(1.0) - static_cast<qreal>(idleTimeDelta) / static_cast<qreal>(totalTimeDelta)) * static_cast<qreal>(100.0)
-        : static_cast<qreal>(0.0);
+    const qint64 idleTimeDelta = processorTimes.m_idleTime - m_prevIdleTime;
+    const qint64 totalTimeDelta = processorTimes.m_totalTime - m_prevTotalTime;
+
+    if (totalTimeDelta <= 0ll) {
+        qCWarning(processorState) << "Total time delta is zero! Skipping update...";
+        return;
+    }
+    if (idleTimeDelta > totalTimeDelta) {
+        qCWarning(processorState) << "Idle time delta is greater than total time delta is zero! Skipping update...";
+        return;
+    }
+
+    const qreal usedPercent = (static_cast<qreal>(totalTimeDelta - idleTimeDelta) / static_cast<qreal>(totalTimeDelta)) * static_cast<qreal>(100.0);
 
     m_prevIdleTime = processorTimes.m_idleTime;
     m_prevTotalTime = processorTimes.m_totalTime;
 
-    if (std::abs(usedPercent - m_usedPercent) > static_cast<qreal>(0.0001)) {
+    if (m_availability != ProcessorState::ProcessorAvailability::Online) {
+        m_availability = ProcessorState::ProcessorAvailability::Online;
+        emit availabilityChanged();
+    }
+    if (!qFuzzyCompare(m_usedPercent + static_cast<qreal>(1.0), usedPercent + static_cast<qreal>(1.0))) {
         m_usedPercent = usedPercent;
         emit usedPercentChanged();
     }

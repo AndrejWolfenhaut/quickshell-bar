@@ -27,8 +27,6 @@
 *
 ****************/
 
-#include <iostream>
-
 #include <QLoggingCategory>
 #include <QFile>
 #include <QRegularExpression>
@@ -282,10 +280,15 @@ void ProcessorService::sourceCPUTemperature() {
     const qreal newCPUTemperature = cpuTemperature.value_or(static_cast<qreal>(0.0));
 
     if (!cpuTemperature.has_value()) {
-        qCWarning(processorService) << "Could not source CPU temperature!";
+        qCWarning(processorService) << "Could not source CPU temperature! Skipping temperature update...";
+        return;
+    }
+    if (cpuTemperature < static_cast<qreal>(0.0)) {
+        qCWarning(processorService) << "CPU temperature is reported as negative! Skipping temperature update...";
+        return;
     }
 
-    if (std::abs(newCPUTemperature - m_cpuTemperature) < static_cast<qreal>(0.05)) {
+    if (!qFuzzyCompare(newCPUTemperature + static_cast<qreal>(1.0), m_cpuTemperature + static_cast<qreal>(1.0))) {
         m_cpuTemperature = newCPUTemperature;
         emit cpuTemperatureChanged();
     }
