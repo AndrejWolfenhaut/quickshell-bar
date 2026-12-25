@@ -33,36 +33,36 @@ Module {
 
     implicitWidth: (
         Config.moduleExternalXSpacing +
-        audioModuleAnimationText.implicitWidth +
+        audioModuleBeatAnimationText.implicitWidth +
         (AudioCapturingService.isAudioPlaying ? Config.moduleInternalXSpacing + audioModuleVisualizationRow.implicitWidth : 0) +
         Config.moduleExternalXSpacing
     )
 
     Text {
-        id: audioModuleAnimationText
+        id: audioModuleBeatAnimationText
 
-        readonly property var animations: ({
-            dancingHappy: {
-                frames: ['(~^∇^ )~', '~( ^∇^~)'],
-                state: 0
-            },
-            dancingChill: {
-                frames: ['(~‾⌣‾)~', '~(‾⌣‾)~', '~(‾⌣‾~)', '~(‾⌣‾)~'],
-                state: 0
-            },
-            sleeping: {
-                frames: ['(◡‿◡) Zzz', '(◡‿◡) Zzz', '(◡‿◡) zZz', '(◡‿◡) zZz', '(◡‿◡) zzZ', '(◡‿◡) zzZ'],
+        readonly property var animations: {
+            let animations = {}
+
+            for (const dancingMood of Object.keys(Config.audioModule.beatAnimation.dancingAnimations)) {
+                animations[`dancing_${dancingMood}`] = {
+                    frames: Config.audioModule.beatAnimation.dancingAnimations[dancingMood],
+                    state: 0
+                }
+            }
+
+            animations.sleeping = {
+                frames: Config.audioModule.beatAnimation.sleepingAnimation,
                 state: 0
             }
-        })
+
+            return animations
+        }
 
         property bool silenceInitial: true
         property int silenceNumConsecutiveTicks: 0
 
-        property list<string> dancingMoods: Object
-            .keys(animations)
-            .filter((animationName) => animationName.startsWith('dancing'))
-            .map((animationName) => animationName.replace(/^dancing/, ''))
+        property list<string> dancingMoods: Object.keys(Config.audioModule.beatAnimation.dancingAnimations)
         property string dancingMood: dancingMoods[0]
 
         anchors.left: audioModule.left
@@ -91,7 +91,7 @@ Module {
                 dancingMood = dancingMoods[getRandomIntZeroBased(dancingMoods.length)]
             }
 
-            animate(`dancing${dancingMood}`)
+            animate(`dancing_${dancingMood}`)
         }
 
         Timer {
@@ -101,7 +101,7 @@ Module {
             triggeredOnStart: true
 
             onTriggered: {
-                audioModuleAnimationText.silenceTick()
+                audioModuleBeatAnimationText.silenceTick()
             }
         }
 
@@ -110,7 +110,7 @@ Module {
             
             function onIsAudioPlayingChanged(): void {
                 if (AudioCapturingService.isAudioPlaying) {
-                    audioModuleAnimationText.beatTick()
+                    audioModuleBeatAnimationText.beatTick()
                 }
             }
         }
@@ -119,7 +119,7 @@ Module {
             target: AudioTempoService
             
             function onBeatDetected(): void {
-                audioModuleAnimationText.beatTick()
+                audioModuleBeatAnimationText.beatTick()
             }
         }
     }
@@ -139,7 +139,7 @@ Module {
                 readonly property real barHeight: Config.barHeight - 2 * Config.moduleExternalYSpacing
 
                 Rectangle {
-                    width: Config.audioModule.barWidth
+                    width: Config.audioModule.visualization.barWidth
                     height: parent.barHeight - (parent.modelData * parent.barHeight)
 
                     visible: AudioCapturingService.isAudioPlaying
@@ -148,7 +148,7 @@ Module {
                 }
 
                 Rectangle {
-                    width: Config.audioModule.barWidth
+                    width: Config.audioModule.visualization.barWidth
                     height: parent.modelData * parent.barHeight
 
                     visible: AudioCapturingService.isAudioPlaying

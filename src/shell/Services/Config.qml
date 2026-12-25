@@ -59,7 +59,23 @@ Singleton {
     //
 
     readonly property var audioModule: ({
-        barWidth: 12
+        beatAnimation: {
+            dancingAnimations: {
+                happy: ['(~^∇^ )~', '~( ^∇^~)'],
+                chill: ['(~‾⌣‾)~', '~(‾⌣‾)~', '~(‾⌣‾~)', '~(‾⌣‾)~']
+            },
+            sleepingAnimation: [
+                '(◡‿◡) Zzz',
+                '(◡‿◡) Zzz',
+                '(◡‿◡) zZz',
+                '(◡‿◡) zZz',
+                '(◡‿◡) zzZ',
+                '(◡‿◡) zzZ'
+            ]
+        },
+        visualization: {
+            barWidth: 12
+        }
     })
 
     //
