@@ -47,5 +47,6 @@ qml_module(quickshell-bar-services
         quickshell-bar-utils
         PkgConfig::Pipewire
         PkgConfig::Aubio
+        PkgConfig::Cava
         Sensors::Sensors
 )

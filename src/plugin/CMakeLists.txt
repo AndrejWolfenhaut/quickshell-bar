@@ -57,6 +57,7 @@ find_package(SPSCQueue CONFIG REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(Pipewire IMPORTED_TARGET libpipewire-0.3 REQUIRED)
 pkg_check_modules(Aubio IMPORTED_TARGET aubio REQUIRED)
+pkg_check_modules(Cava IMPORTED_TARGET libcava REQUIRED)
 
 #
 # Header-only helpers

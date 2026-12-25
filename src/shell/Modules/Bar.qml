@@ -59,6 +59,11 @@ Variants {
         id: moduleGroupLeft
       
         anchors.left: barExternalSpacerLeft.right
+
+        ProcessorModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
       }
       
       ModuleGroup {

@@ -121,7 +121,11 @@ stdenv.mkDerivation {
 
   postInstall = ''
     mkdir -p "$out/bin"
-    makeWrapper "${quickshell-with-qt-modules}/bin/qs" "$out/bin/quickshell-bar" ${lib.optionalString (runtimeDependencies != [ ]) "--prefix PATH : \"${lib.makeBinPath runtimeDependencies}\""} --add-flags "--path $out/share/quickshell-bar"
+    makeWrapper \
+      "${quickshell-with-qt-modules}/bin/qs" \
+      "$out/bin/quickshell-bar" \
+      ${lib.optionalString (runtimeDependencies != [ ]) "--prefix PATH : \"${lib.makeBinPath runtimeDependencies}\""} \
+      --add-flags "--path $out/share/quickshell-bar"
   '';
 
   passthru = {
