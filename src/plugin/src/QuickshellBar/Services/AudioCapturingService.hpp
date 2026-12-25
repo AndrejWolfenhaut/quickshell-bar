@@ -28,6 +28,9 @@
 #ifndef QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
 #define QUICKSHELL_BAR_AUDIO_CAPTURING_SERVICE_HPP
 
+#include <qqmlintegration.h>
+#include <QQmlEngine>
+#include <QJSEngine>
 #include <QSharedPointer>
 
 #include "Service.hpp"
@@ -43,9 +46,16 @@ namespace QuickshellBar::Services {
 class AudioCapturingService : public Service {
     Q_OBJECT
     Q_DISABLE_COPY_MOVE(AudioCapturingService)
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(bool isAudioPlaying READ isAudioPlaying NOTIFY isAudioPlayingChanged)
 
 public:
-    [[nodiscard]] static AudioCapturingService &instance();
+    [[nodiscard]] static AudioCapturingService *instance();
+    [[nodiscard]] static AudioCapturingService *create(QQmlEngine *, QJSEngine *);
+
+    [[nodiscard]] bool isAudioPlaying() const;
 
     void addProcessingService(
         const AudioProcessingService *processingService,
@@ -56,12 +66,22 @@ public:
         const QSharedPointer<AudioSampleQueue> &sampleQueue
     );
 
+signals:
+    void isAudioPlayingChanged();
+
 protected:
     virtual void start() override final;
     virtual void stop() override final;
 
+private slots:
+    void capturingWorkerIsAudioPlayingChanged(bool isAudioPlaying);
+
 private:
+    static bool sm_isManagedByQMLEngine;
+
     AudioCapturingWorker *const m_capturingWorker;
+
+    bool m_isAudioPlaying;
 
     explicit AudioCapturingService();
     virtual ~AudioCapturingService() override;

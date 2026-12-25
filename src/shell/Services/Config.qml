@@ -55,6 +55,14 @@ Singleton {
     readonly property real moduleInternalXSpacing: 10
 
     //
+    // Audio Module
+    //
+
+    readonly property var audioModule: ({
+        barWidth: 12
+    })
+
+    //
     // Volume module
     //
 

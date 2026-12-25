@@ -71,17 +71,17 @@ Variants {
       
         anchors.right: barExternalSpacerRight.left
 
-        SystemTrayModule {
-          moduleColor: 'red'
-          moduleBorderColor: 'blue'
-        }
-
         AudioModule {
           moduleColor: 'red'
           moduleBorderColor: 'blue'
         }
 
         VolumeModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
+
+        SystemTrayModule {
           moduleColor: 'red'
           moduleBorderColor: 'blue'
         }
@@ -96,6 +96,15 @@ Variants {
         id: barExternalSpacerRight
 
         anchors.right: parent.right
+
+        // DEBUG
+        MouseArea {
+          anchors.fill: parent
+
+          onClicked: {
+            Qt.quit()
+          }
+        }
       }
     }
   }

@@ -144,8 +144,13 @@ void AudioCapturingWorker::startRunning() {
     }
 
     pw_stream_events pwStreamEvents{};
-    pwStreamEvents.state_changed = [](void *const data, const pw_stream_state, const pw_stream_state pwStreamState, const char *const pwStreamError) -> void {
-        static_cast<AudioCapturingWorker *>(data)->onPWStreamStateChanged(pwStreamState, pwStreamError);
+    pwStreamEvents.state_changed = [](
+        void *const data,
+        const pw_stream_state pwPrevStreamState,
+        const pw_stream_state pwCurrStreamState,
+        const char *const pwStreamError
+    ) -> void {
+        static_cast<AudioCapturingWorker *>(data)->onPWStreamStateChanged(pwPrevStreamState, pwCurrStreamState, pwStreamError);
     };
     pwStreamEvents.process = [](void *const data) -> void {
         static_cast<AudioCapturingWorker *>(data)->onPWStreamProcess();
@@ -265,8 +270,19 @@ void AudioCapturingWorker::onPWStreamProcess() const {
     pw_stream_queue_buffer(m_pwStream, pwBuffer);
 }
 
-void AudioCapturingWorker::onPWStreamStateChanged(const pw_stream_state pwStreamState, const char *const pwStreamError) const {
-    if (pwStreamState == pw_stream_state::PW_STREAM_STATE_ERROR) {
+void AudioCapturingWorker::onPWStreamStateChanged(
+    const pw_stream_state pwPrevStreamState,
+    const pw_stream_state pwCurrStreamState,
+    const char *const pwStreamError
+) {
+    const bool isPWPrevStreamStateStreaming = pwPrevStreamState == pw_stream_state::PW_STREAM_STATE_STREAMING;
+    const bool isPWCurrStreamStateStreaming = pwCurrStreamState == pw_stream_state::PW_STREAM_STATE_STREAMING;
+
+    if (isPWPrevStreamStateStreaming != isPWCurrStreamStateStreaming) {
+        emit isAudioPlayingChanged(isPWCurrStreamStateStreaming);
+    }
+
+    if (pwCurrStreamState == pw_stream_state::PW_STREAM_STATE_ERROR) {
         if (pwStreamError != nullptr) {
             pw_log_warn("[AudioCapturingWorker - PipeWire Main Loop Thread] Error in the PipeWire stream: \"%s\"! Aborting...", pwStreamError);
         }

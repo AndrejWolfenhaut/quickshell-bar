@@ -55,6 +55,9 @@ public:
     void disconnectSampleQueue(const QSharedPointer<AudioSampleQueue> &sampleQueue);
     void disconnectAllSampleQueues();
 
+signals:
+    void isAudioPlayingChanged(bool isAudioPlaying);
+
 private:
     spa_log_topic m_pwLogTopic;
     
@@ -67,7 +70,7 @@ private:
     virtual void stopRunning() override final;
 
     void onPWStreamProcess() const;
-    void onPWStreamStateChanged(pw_stream_state pwStreamState, const char *pwStreamError) const;
+    void onPWStreamStateChanged(pw_stream_state pwPrevStreamState, pw_stream_state pwCurrStreamState, const char *pwStreamError);
     void onPWTimerExpired() const;
 };
 

@@ -22,24 +22,53 @@
 *
 ****************/
 
-#include <iostream>
-
 #include "AudioCapturingService.hpp"
 
 
 
 namespace QuickshellBar::Services {
 
-AudioCapturingService &AudioCapturingService::instance() {
-    static AudioCapturingService instance;
+bool AudioCapturingService::sm_isManagedByQMLEngine = false;
+
+AudioCapturingService *AudioCapturingService::instance() {
+    AUDIO_DEBUG("Audio capturing service instance accessed. Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+
+    static bool isInstanceCreated = false;
+    static AudioCapturingService *const instance = new AudioCapturingService();
+
+    if (!isInstanceCreated) {
+        AUDIO_DEBUG("Registering conditional deleter for audio capturing service... Thread ID = %p, Is main thread? %s", QThread::currentThreadId());
+        std::atexit([]() -> void {
+            AUDIO_DEBUG("Do we have to delete the audio capturing service manually?. Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+            if (!sm_isManagedByQMLEngine) {
+                AUDIO_DEBUG("Yes! Deleting audio capturing service manually... Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+                delete instance;
+            }
+            else {
+                AUDIO_DEBUG("No! Audio capturing service should have been deleted by QML Engine... Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+            }
+        });
+    }
+
+    isInstanceCreated = true;
     return instance;
 }
 
+AudioCapturingService *AudioCapturingService::create(QQmlEngine *const, QJSEngine *const) {
+    AUDIO_DEBUG("QML Engine is accessing (\"creating\") audio capturing service... Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+
+    sm_isManagedByQMLEngine = true;
+    return instance();
+}
+
 AudioCapturingService::AudioCapturingService() : Service(nullptr),
-m_capturingWorker(new AudioCapturingWorker()) {}
+m_capturingWorker(new AudioCapturingWorker()),
+m_isAudioPlaying(false) {
+    AUDIO_DEBUG("Creating audio capturing service... Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
+}
 
 AudioCapturingService::~AudioCapturingService() {
-    AUDIO_DEBUG("Destroying audio capturing service...");
+    AUDIO_DEBUG("Destroying audio capturing service... Thread ID = %p, Is main thread? %s", QThread::currentThreadId(), QThread::isMainThread() ? "yes" : "no");
 
     if (m_capturingWorker->isRunning()) {
         m_capturingWorker->stop();
@@ -47,6 +76,15 @@ AudioCapturingService::~AudioCapturingService() {
     }
 
     delete m_capturingWorker;
+}
+
+bool AudioCapturingService::isAudioPlaying() const {
+    return m_isAudioPlaying;
+}
+
+void AudioCapturingService::capturingWorkerIsAudioPlayingChanged(const bool isAudioPlaying) {
+    m_isAudioPlaying = isAudioPlaying;
+    emit isAudioPlayingChanged();
 }
 
 void AudioCapturingService::addProcessingService(
@@ -72,6 +110,7 @@ void AudioCapturingService::removeProcessingService(
 void AudioCapturingService::start() {
     AUDIO_DEBUG("Starting audio capturing service...");
 
+    connect(m_capturingWorker, &AudioCapturingWorker::isAudioPlayingChanged, this, &AudioCapturingService::capturingWorkerIsAudioPlayingChanged, Qt::QueuedConnection);
     m_capturingWorker->start();
 }
 
@@ -79,6 +118,7 @@ void AudioCapturingService::stop() {
     AUDIO_DEBUG("Stopping audio capturing service...");
 
     m_capturingWorker->stop();
+    disconnect(m_capturingWorker, &AudioCapturingWorker::isAudioPlayingChanged, this, &AudioCapturingService::capturingWorkerIsAudioPlayingChanged);
 }
 
 } // namespace QuickshellBar::Services

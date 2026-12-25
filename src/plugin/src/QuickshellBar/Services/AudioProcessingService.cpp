@@ -47,7 +47,7 @@ AudioProcessingService::~AudioProcessingService() {
 void AudioProcessingService::start() {
     AUDIO_DEBUG("Starting audio processing service...");
 
-    AudioCapturingService::instance().addProcessingService(this, m_processingWorker->sampleQueue());
+    AudioCapturingService::instance()->addProcessingService(this, m_processingWorker->sampleQueue());
 
     connectToProcessingWorker(m_processingWorker);
     m_processingWorker->start();
@@ -59,7 +59,7 @@ void AudioProcessingService::stop() {
     m_processingWorker->stop();
     disconnectFromProcessingWorker(m_processingWorker);
 
-    AudioCapturingService::instance().removeProcessingService(this, m_processingWorker->sampleQueue());
+    AudioCapturingService::instance()->removeProcessingService(this, m_processingWorker->sampleQueue());
 }
 
 } // namespace QuickshellBar::Services

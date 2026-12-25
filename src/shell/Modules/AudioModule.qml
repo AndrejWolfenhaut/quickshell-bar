@@ -34,8 +34,7 @@ Module {
     implicitWidth: (
         Config.moduleExternalXSpacing +
         audioModuleAnimationText.implicitWidth +
-        Config.moduleInternalXSpacing +
-        audioModuleVisualizationRow.implicitWidth +
+        (AudioCapturingService.isAudioPlaying ? Config.moduleInternalXSpacing + audioModuleVisualizationRow.implicitWidth : 0) +
         Config.moduleExternalXSpacing
     )
 
@@ -53,10 +52,6 @@ Module {
             },
             sleeping: {
                 frames: ['(◡‿◡) Zzz', '(◡‿◡) Zzz', '(◡‿◡) zZz', '(◡‿◡) zZz', '(◡‿◡) zzZ', '(◡‿◡) zzZ'],
-                state: 0
-            },
-            confused: {
-                frames: ['(°⌢°) ?'],
                 state: 0
             }
         })
@@ -82,14 +77,7 @@ Module {
         }
 
         function silenceTick(): void {
-            silenceNumConsecutiveTicks++
-
-            if (silenceInitial || silenceNumConsecutiveTicks > 10) {
-                animate('sleeping')
-            }
-            else if (silenceNumConsecutiveTicks > 3) {
-                animate('confused')
-            }
+            animate('sleeping')
         }
 
         function beatTick(): void {
@@ -108,11 +96,22 @@ Module {
 
         Timer {
             interval: 500
-            running: true
+            running: !AudioCapturingService.isAudioPlaying
             repeat: true
+            triggeredOnStart: true
 
             onTriggered: {
                 audioModuleAnimationText.silenceTick()
+            }
+        }
+
+        Connections {
+            target: AudioCapturingService
+            
+            function onIsAudioPlayingChanged(): void {
+                if (AudioCapturingService.isAudioPlaying) {
+                    audioModuleAnimationText.beatTick()
+                }
             }
         }
 
@@ -135,20 +134,33 @@ Module {
         Repeater {
             model: AudioVisualizationService.bars
 
-            Text {
+            Column {
                 required property var modelData
+                readonly property real barHeight: Config.barHeight - 2 * Config.moduleExternalYSpacing
 
-                readonly property real bar: modelData
-                readonly property list<string> barCharacters: ['█', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█']
-                readonly property int barCharacterIndex: {
-                    const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
-                    return clamp(0, barCharacters.length - 1, Math.floor(clamp(bar, 0, 1) * barCharacters.length))
+                Rectangle {
+                    width: Config.audioModule.barWidth
+                    height: parent.barHeight - (parent.modelData * parent.barHeight)
+
+                    visible: AudioCapturingService.isAudioPlaying
+
+                    color: 'transparent'
                 }
 
-                text: barCharacters[barCharacterIndex]
-                color: barCharacterIndex === 0 ? 'transparent' : 'black' // TODO: Unify the colors
+                Rectangle {
+                    width: Config.audioModule.barWidth
+                    height: parent.modelData * parent.barHeight
+
+                    visible: AudioCapturingService.isAudioPlaying
+
+                    color: 'black' // TODO: Unify colors
+                }
             }
         }
+    }
+
+    ServiceReference {
+        service: AudioCapturingService
     }
 
     ServiceReference {
