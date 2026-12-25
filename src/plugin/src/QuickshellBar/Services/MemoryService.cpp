@@ -132,7 +132,10 @@ void MemoryService::sourceUsage() {
 }
 
 qsizetype MemoryService::parseValue(const QString originText, const QString key) {
-    const QRegularExpression keyValueRegex(u"^"_s + key +  u":[\\t ]*(\\d+)[\\t ]*kB$"_s);
+    const QRegularExpression keyValueRegex(
+        u"^"_s + key +  u":[\\t ]*(\\d+)[\\t ]*kB$"_s,
+        QRegularExpression::MultilineOption
+    );
     const QRegularExpressionMatch keyValueRegexMatch = keyValueRegex.match(originText);
     if (!keyValueRegexMatch.hasMatch()) {
         qCWarning(memoryService)

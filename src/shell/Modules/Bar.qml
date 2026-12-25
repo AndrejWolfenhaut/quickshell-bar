@@ -64,6 +64,11 @@ Variants {
           moduleColor: 'red'
           moduleBorderColor: 'blue'
         }
+
+        MemoryModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
       }
       
       ModuleGroup {
