@@ -76,6 +76,11 @@ Variants {
           moduleBorderColor: 'blue'
         }
 
+        AudioModule {
+          moduleColor: 'red'
+          moduleBorderColor: 'blue'
+        }
+
         VolumeModule {
           moduleColor: 'red'
           moduleBorderColor: 'blue'
