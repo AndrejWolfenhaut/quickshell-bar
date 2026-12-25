@@ -31,14 +31,14 @@ Module {
     id: volumeModule
 
     readonly property string sinkVolumeIcon: getVolumeIcon(
-        Config.sinkVolumeThresholds,
-        Config.sinkVolumeIcons,
+        Config.volumeModule.sinkVolumeThresholds,
+        Config.volumeModule.sinkVolumeIcons,
         Audio.isCurrentSinkMuted,
         Audio.currentSinkVolume
     )
     readonly property string sourceVolumeIcon: getVolumeIcon(
-        Config.sourceVolumeThresholds,
-        Config.sourceVolumeIcons,
+        Config.volumeModule.sourceVolumeThresholds,
+        Config.volumeModule.sourceVolumeIcons,
         Audio.isCurrentSourceMuted,
         Audio.currentSourceVolume
     )
