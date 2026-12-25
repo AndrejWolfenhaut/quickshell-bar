@@ -42,17 +42,17 @@ Q_LOGGING_CATEGORY(audioTempoWorker, "QuickshellBar.Services.AudioTempoWorker")
 
 } // namespace
 
-const quint32 AudioTempoWorker::sm_aubioWindowSize = 4096u;
+const quint32 AudioTempoWorker::sm_aubioBufSize = 4096u;
 const quint32 AudioTempoWorker::sm_aubioHopSize = 512u;
 
 AudioTempoWorker::AudioTempoWorker() : AudioProcessingWorker(sm_aubioHopSize),
-m_aubioTempo(new_aubio_tempo("default", sm_aubioWindowSize, sm_aubioHopSize, Audio::cx_sampleRateHertz)),
+m_aubioTempo(new_aubio_tempo("default", sm_aubioBufSize, sm_aubioHopSize, Audio::cx_sampleRateHertz)),
 m_aubioInput(new_fvec(sm_aubioHopSize)),
 m_aubioOutput(new_fvec(1u)),
 m_isAubioInitialized(m_aubioTempo != nullptr && m_aubioInput != nullptr && m_aubioOutput != nullptr),
 m_beatsPerMinuteRunningAverage(static_cast<qreal>(120.0)) {
     if (!m_isAubioInitialized) {
-        qCWarning(audioTempoWorker) << "Error initializing Aubio! Disabling tempo analysis...";
+        qCWarning(audioTempoWorker) << "Error initializing Aubio! Disabling audio tempo analysis...";
     }
 }
 

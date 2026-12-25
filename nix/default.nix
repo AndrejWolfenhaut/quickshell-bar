@@ -40,7 +40,7 @@
   lm_sensors,
   pipewire,
   aubio,
-  cava,
+  libcava,
   extraRuntimeDependencies ? [ ],
   debug ? false,
   ...
@@ -66,7 +66,7 @@ let
     };
 
     nativeBuildInputs = [ cmake ninja pkg-config ];
-    buildInputs = [ qt6.qtbase qt6.qtdeclarative spsc-queue lm_sensors pipewire aubio cava ] ++ qtModules;
+    buildInputs = [ qt6.qtbase qt6.qtdeclarative spsc-queue lm_sensors pipewire aubio libcava ] ++ qtModules;
 
     dontWrapQtApps = true;
 

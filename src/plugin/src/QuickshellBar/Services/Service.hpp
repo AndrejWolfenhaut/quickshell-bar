@@ -41,7 +41,7 @@ class Service : public QObject {
 
 public:
     explicit Service(QObject *parent = nullptr);
-    virtual ~Service() = default;
+    virtual ~Service() override = default;
 
     void addServiceReference(const QObject *serviceReference);
     void removeServiceReference(const QObject *serviceReference);

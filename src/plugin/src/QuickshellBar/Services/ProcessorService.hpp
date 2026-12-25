@@ -56,6 +56,7 @@ class ProcessorService : public TickingService {
 
 public:
     explicit ProcessorService(QObject *parent = nullptr);
+    virtual ~ProcessorService() override = default;
 
     [[nodiscard]] QString cpuModelName() const;
     [[nodiscard]] qreal cpuTemperature() const;

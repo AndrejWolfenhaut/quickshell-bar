@@ -37,6 +37,8 @@ qml_module(quickshell-bar-services
         AudioProcessingWorker.cpp
         AudioTempoService.cpp
         AudioTempoWorker.cpp
+        AudioVisualizationService.cpp
+        AudioVisualizationWorker.cpp
         MemoryService.cpp
         ProcessorService.cpp
         ProcessorState.cpp

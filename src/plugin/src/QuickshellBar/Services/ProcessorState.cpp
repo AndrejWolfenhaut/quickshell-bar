@@ -77,9 +77,7 @@ QString ProcessorState::availability() const {
         default:
             qCWarning(processorState)
                 << "Availability (0x"
-                << std::hex
-                << static_cast<quint8>(m_availability)
-                << std::dec
+                << u"%1"_s.arg(static_cast<quint8>(m_availability), 1, 16, QChar(u'0'))
                 << ") is invalid!";
             return u"invalid"_s;
     }

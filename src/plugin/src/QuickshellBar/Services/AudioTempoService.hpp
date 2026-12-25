@@ -48,6 +48,7 @@ class AudioTempoService : public AudioProcessingService {
 
 public:
     explicit AudioTempoService(QObject *parent = nullptr);
+    virtual ~AudioTempoService() override = default;
 
     [[nodiscard]] qreal averageBeatsPerMinute() const;
 

@@ -57,7 +57,7 @@ protected:
 private:
     static_assert(std::is_same<AudioSample, smpl_t>::value);
 
-    static const quint32 sm_aubioWindowSize;
+    static const quint32 sm_aubioBufSize;
     static const quint32 sm_aubioHopSize;
 
     aubio_tempo_t *const m_aubioTempo;

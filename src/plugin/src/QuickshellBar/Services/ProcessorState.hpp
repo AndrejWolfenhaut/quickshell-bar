@@ -66,6 +66,7 @@ class ProcessorState : public QObject {
 
 public:
     explicit ProcessorState(QString name, QObject *parent = nullptr);
+    virtual ~ProcessorState() override = default;
 
     [[nodiscard]] QString name() const;
     [[nodiscard]] QString availability() const;

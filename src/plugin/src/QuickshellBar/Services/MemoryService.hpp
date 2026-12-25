@@ -51,6 +51,7 @@ class MemoryService : public TickingService {
 
 public:
     explicit MemoryService(QObject *parent = nullptr);
+    virtual ~MemoryService() override = default;
 
     [[nodiscard]] qsizetype totalBytes() const;
     [[nodiscard]] qsizetype usedBytes() const;
