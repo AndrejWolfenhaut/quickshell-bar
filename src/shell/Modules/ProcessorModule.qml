@@ -31,14 +31,32 @@ import qs.Services
 Module {
     id: processorModule
 
-    implicitWidth: processorModuleText.implicitWidth + 2 * Config.moduleExternalXSpacing
+    implicitWidth: (
+        Config.moduleExternalXSpacing +
+        processorModuleUsageText.implicitWidth +
+        Config.moduleInternalXSpacing +
+        processorModuleTemperatureText.implicitWidth +
+        Config.moduleExternalXSpacing
+    )
 
     Text {
-        id: processorModuleText
+        id: processorModuleUsageText
 
-        anchors.centerIn: processorModule
+        anchors.left: processorModule.left
+        anchors.leftMargin: Config.moduleExternalXSpacing
+        anchors.verticalCenter: processorModule.verticalCenter
 
-        text: ` ${Math.round(ProcessorService.cpuState.usedPercent)}% ${Math.round(ProcessorService.cpuTemperature)}°C`
+        text: ` ${Math.round(ProcessorService.cpuState.usedPercent)}%`
+    }
+
+    Text {
+        id: processorModuleTemperatureText
+
+        anchors.right: processorModule.right
+        anchors.rightMargin: Config.moduleExternalXSpacing
+        anchors.verticalCenter: processorModule.verticalCenter
+
+        text: `${Math.round(ProcessorService.cpuTemperature)}°C`
     }
 
     ServiceReference {

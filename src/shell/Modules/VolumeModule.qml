@@ -79,7 +79,7 @@ Module {
 
         anchors.left: volumeModule.left
         anchors.leftMargin: Config.moduleExternalXSpacing
-        anchors.verticalCenter: volumeModuleSourceText.verticalCenter
+        anchors.verticalCenter: volumeModule.verticalCenter
 
         text: `${Math.round(100.0 * Audio.currentSinkVolume)}% ${volumeModule.sinkVolumeIcon}`
     }
